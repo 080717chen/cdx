@@ -1,0 +1,25 @@
+{
+  "categories": [
+    { "id": "story", "name": "故事结局", "sub": "ENDING ARCHIVE" },
+    { "id": "daily", "name": "日常留影", "sub": "DAILY MOMENTS" },
+    { "id": "song", "name": "主题曲", "sub": "THEME SONGS" }
+  ],
+  "cards": [
+    { "id": "s01", "category": "story", "title": "特殊结局：迈向明天", "image": "images/placeholder.svg", "tag": "NEW", "highlight": false },
+    { "id": "s02", "category": "story", "title": "相伴结局：焰火的温度", "image": "images/placeholder.svg", "tag": "", "highlight": false },
+    { "id": "s03", "category": "story", "title": "相伴结局：自由的旅途", "image": "images/placeholder.svg", "tag": "", "highlight": false },
+    { "id": "s04", "category": "story", "title": "专属结局：「真实」的世界", "image": "images/placeholder.svg", "tag": "", "highlight": false },
+    { "id": "s05", "category": "story", "title": "隐藏结局：了不起的eU0", "image": "images/placeholder.svg", "tag": "", "highlight": false },
+    { "id": "s06", "category": "story", "title": "隐藏结局：学院偶像", "image": "images/placeholder.svg", "tag": "", "highlight": false },
+    { "id": "s07", "category": "story", "title": "结局：人民教师", "image": "images/placeholder.svg", "tag": "", "highlight": false },
+    { "id": "s08", "category": "story", "title": "结局：学术泰斗", "image": "images/placeholder.svg", "tag": "", "highlight": true },
+    { "id": "s09", "category": "story", "title": "结局：投资战士", "image": "images/placeholder.svg", "tag": "", "highlight": false },
+    { "id": "s10", "category": "story", "title": "结局：星夜同行", "image": "images/placeholder.svg", "tag": "", "highlight": false },
+    { "id": "s11", "category": "story", "title": "结局：晚霞与约定", "image": "images/placeholder.svg", "tag": "", "highlight": false },
+    { "id": "s12", "category": "story", "title": "结局：归途", "image": "images/placeholder.svg", "tag": "", "highlight": false },
+    { "id": "d01", "category": "daily", "title": "日常：午后的走廊", "image": "images/placeholder.svg", "tag": "", "highlight": false },
+    { "id": "d02", "category": "daily", "title": "日常：社团活动室", "image": "images/placeholder.svg", "tag": "", "highlight": false },
+    { "id": "m01", "category": "song", "title": "主题曲：启程的旋律", "image": "images/placeholder.svg", "tag": "", "highlight": false },
+    { "id": "m02", "category": "song", "title": "主题曲：星空的回响", "image": "images/placeholder.svg", "tag": "", "highlight": false }
+  ]
+}

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+  <rect width="800" height="450" fill="#cfe3ef"/>
+  <rect x="24" y="24" width="752" height="402" rx="12" fill="none" stroke="#8fb9d4" stroke-width="4" stroke-dasharray="14 10"/>
+  <text x="400" y="218" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="34" fill="#5c87a5">这里放图片</text>
+  <text x="400" y="262" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="18" fill="#7ea3bd">进入编辑模式后点「改」上传自己的图片</text>
+</svg>
