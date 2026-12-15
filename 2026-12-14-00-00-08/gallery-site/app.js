@@ -419,14 +419,36 @@
 
     el("btn-settings").addEventListener("click", function () {
       const cfg = loadConfig();
-      el("cfg-owner").value = cfg.owner || "";
-      el("cfg-repo").value = cfg.repo || "";
-      el("cfg-branch").value = cfg.branch || "main";
-      el("cfg-path").value = cfg.path || "2026-12-14-00-00-08/gallery-site/";
+      el("cfg-owner").value = "080717chen";
+      el("cfg-repo").value = "cdx";
+      el("cfg-branch").value = "main";
+      el("cfg-path").value = "2026-12-14-00-00-08/gallery-site/";
       el("cfg-token").value = cfg.token || "";
       el("settings-modal").hidden = false;
     });
     el("btn-cfg-cancel").addEventListener("click", function () { el("settings-modal").hidden = true; });
+    el("btn-cfg-test").addEventListener("click", async function () {
+      const token = el("cfg-token").value.trim();
+      if (!token) { showToast("请先粘贴 Token 再测试。", true); return; }
+      const btn = el("btn-cfg-test");
+      btn.disabled = true; btn.textContent = "测试中...";
+      try {
+        const res = await fetch("https://api.github.com/repos/080717chen/cdx", {
+          headers: { "Accept": "application/vnd.github+json", "Authorization": "Bearer " + token }
+        });
+        if (res.ok) {
+          showToast("连接成功！令牌有效，点「保存设置」后即可编辑保存。");
+        } else {
+          let msg = "";
+          try { msg = (await res.json()).message; } catch (e) {}
+          showToast("连接失败（" + res.status + "）：" + (msg || "令牌无效或未授权 cdx 仓库"), true);
+        }
+      } catch (e) {
+        showToast("测试失败：" + e.message, true);
+      } finally {
+        btn.disabled = false; btn.textContent = "测试连接";
+      }
+    });
     el("btn-cfg-clear-token").addEventListener("click", function () {
       el("cfg-token").value = "";
       saveConfig(Object.assign(loadConfig(), { token: "" }));
