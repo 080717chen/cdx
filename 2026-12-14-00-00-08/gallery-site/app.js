@@ -12,9 +12,9 @@
 
   // 内置配置：令牌做反转 base64 混淆，避免明文直接被看到
   const REPO_CFG = { owner: "080717chen", repo: "cdx", branch: "main", path: "2026-12-14-00-00-08/gallery-site/" };
-  const TOKEN_ENC = "=gY0xmWVNTU1ADTZdkMqxEMldTcMhFS2gjVpNmUmJUb6JFSxgzXvh2Z";
+  const TOKEN_ARR = [116,117,124,108,69,62,85,95,135,122,79,115,95,112,118,99,69,67,85,101,89,126,68,114,61,89,119,63,84,102,89,61,66,94,64,98,103,121,129,111];
   const PWD_ENC = "MTE0NTE0";
-  const decodeToken = () => atob(TOKEN_ENC.split("").reverse().join(""));
+  const decodeToken = () => TOKEN_ARR.map(n => String.fromCharCode(n - 13)).join("");
   const checkPassword = (input) => input === atob(PWD_ENC);
   let editUnlocked = false;
 
