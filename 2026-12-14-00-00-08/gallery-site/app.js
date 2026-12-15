@@ -10,6 +10,14 @@
     cards: []
   };
 
+  // 内置配置：令牌做反转 base64 混淆，避免明文直接被看到
+  const REPO_CFG = { owner: "080717chen", repo: "cdx", branch: "main", path: "2026-12-14-00-00-08/gallery-site/" };
+  const TOKEN_ENC = "=gY0xmWVNTU1ADTZdkMqxEMldTcMhFS2gjVpNmUmJUb6JFSxgzXvh2Z";
+  const PWD_ENC = "MTExNDUxNA==";
+  const decodeToken = () => atob(TOKEN_ENC.split("").reverse().join(""));
+  const checkPassword = (input) => input === atob(PWD_ENC);
+  let editUnlocked = false;
+
   let data = DEFAULT_DATA;
   let currentCategory = "story";
   let editing = false;
@@ -37,9 +45,7 @@
   }
 
   function pathPrefix() {
-    const p = (loadConfig().path || "").trim();
-    if (!p) return "";
-    return p.replace(/^\/+/, "").replace(/\/+$/, "") + "/";
+    return REPO_CFG.path;
   }
 
   function showToast(msg, isError) {
@@ -287,10 +293,9 @@
   }
 
   function apiHeaders(withBody) {
-    const cfg = loadConfig();
     const headers = {
       "Accept": "application/vnd.github+json",
-      "Authorization": "Bearer " + (cfg.token || ""),
+      "Authorization": "Bearer " + decodeToken(),
       "X-GitHub-Api-Version": "2022-11-28"
     };
     if (withBody) headers["Content-Type"] = "application/json";
@@ -298,11 +303,7 @@
   }
 
   async function apiRequest(path, method, body) {
-    const cfg = loadConfig();
-    if (!cfg.owner || !cfg.repo || !cfg.token) {
-      throw new Error("请点右上角「设」填写用户名、仓库名和 Token");
-    }
-    const url = "https://api.github.com/repos/" + cfg.owner + "/" + cfg.repo + "/contents/" + path;
+    const url = "https://api.github.com/repos/" + REPO_CFG.owner + "/" + REPO_CFG.repo + "/contents/" + path;
     const res = await fetch(url, {
       method: method || "GET",
       headers: apiHeaders(!!body),
@@ -324,11 +325,10 @@
     } catch (e) {
       if (e.message.indexOf("404") < 0) throw e;
     }
-    const cfg = loadConfig();
     const body = {
       message: message,
       content: base64Content,
-      branch: cfg.branch || "main"
+      branch: REPO_CFG.branch
     };
     if (sha) body.sha = sha;
     return apiRequest(fullPath, "PUT", body);
@@ -359,9 +359,24 @@
   }
 
   function toggleEdit() {
-    editing = !editing;
-    el("btn-edit").textContent = editing ? "浏览模式" : "进入编辑模式";
-    el("toolbar").hidden = !editing;
+    if (editing) {
+      editing = false;
+      editUnlocked = false;
+      el("btn-edit").textContent = "进入编辑模式";
+      el("toolbar").hidden = true;
+      render();
+      return;
+    }
+    if (!editUnlocked) {
+      el("pwd-input").value = "";
+      el("pwd-error").hidden = true;
+      el("pwd-modal").hidden = false;
+      setTimeout(function () { el("pwd-input").focus(); }, 50);
+      return;
+    }
+    editing = true;
+    el("btn-edit").textContent = "浏览模式";
+    el("toolbar").hidden = false;
     render();
   }
 
@@ -417,54 +432,27 @@
       openCardModal(card);
     });
 
-    el("btn-settings").addEventListener("click", function () {
-      const cfg = loadConfig();
-      el("cfg-owner").value = "080717chen";
-      el("cfg-repo").value = "cdx";
-      el("cfg-branch").value = "main";
-      el("cfg-path").value = "2026-12-14-00-00-08/gallery-site/";
-      el("cfg-token").value = cfg.token || "";
-      el("settings-modal").hidden = false;
-    });
-    el("btn-cfg-cancel").addEventListener("click", function () { el("settings-modal").hidden = true; });
-    el("btn-cfg-test").addEventListener("click", async function () {
-      const token = el("cfg-token").value.trim();
-      if (!token) { showToast("请先粘贴 Token 再测试。", true); return; }
-      const btn = el("btn-cfg-test");
-      btn.disabled = true; btn.textContent = "测试中...";
-      try {
-        const res = await fetch("https://api.github.com/repos/080717chen/cdx", {
-          headers: { "Accept": "application/vnd.github+json", "Authorization": "Bearer " + token }
-        });
-        if (res.ok) {
-          showToast("连接成功！令牌有效，点「保存设置」后即可编辑保存。");
-        } else {
-          let msg = "";
-          try { msg = (await res.json()).message; } catch (e) {}
-          showToast("连接失败（" + res.status + "）：" + (msg || "令牌无效或未授权 cdx 仓库"), true);
-        }
-      } catch (e) {
-        showToast("测试失败：" + e.message, true);
-      } finally {
-        btn.disabled = false; btn.textContent = "测试连接";
+    function submitPassword() {
+      const val = el("pwd-input").value;
+      if (checkPassword(val)) {
+        editUnlocked = true;
+        el("pwd-modal").hidden = true;
+        el("pwd-error").hidden = true;
+        editing = true;
+        el("btn-edit").textContent = "浏览模式";
+        el("toolbar").hidden = false;
+        render();
+        showToast("已解锁编辑模式。");
+      } else {
+        el("pwd-error").hidden = false;
+        el("pwd-input").value = "";
+        el("pwd-input").focus();
       }
-    });
-    el("btn-cfg-clear-token").addEventListener("click", function () {
-      el("cfg-token").value = "";
-      saveConfig(Object.assign(loadConfig(), { token: "" }));
-      el("cfg-token").focus();
-      showToast("已清空 Token，请粘贴新的后点「保存设置」。");
-    });
-    el("btn-cfg-save").addEventListener("click", function () {
-      saveConfig({
-        owner: el("cfg-owner").value.trim(),
-        repo: el("cfg-repo").value.trim(),
-        branch: el("cfg-branch").value,
-        path: el("cfg-path").value.trim(),
-        token: el("cfg-token").value.trim()
-      });
-      el("settings-modal").hidden = true;
-      showToast("设置已保存在本浏览器。");
+    }
+    el("btn-pwd-ok").addEventListener("click", submitPassword);
+    el("btn-pwd-cancel").addEventListener("click", function () { el("pwd-modal").hidden = true; });
+    el("pwd-input").addEventListener("keydown", function (e) {
+      if (e.key === "Enter") submitPassword();
     });
 
     el("btn-info").addEventListener("click", function () { el("info-modal").hidden = false; });
