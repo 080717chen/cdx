@@ -427,6 +427,12 @@
       el("settings-modal").hidden = false;
     });
     el("btn-cfg-cancel").addEventListener("click", function () { el("settings-modal").hidden = true; });
+    el("btn-cfg-clear-token").addEventListener("click", function () {
+      el("cfg-token").value = "";
+      saveConfig(Object.assign(loadConfig(), { token: "" }));
+      el("cfg-token").focus();
+      showToast("已清空 Token，请粘贴新的后点「保存设置」。");
+    });
     el("btn-cfg-save").addEventListener("click", function () {
       saveConfig({
         owner: el("cfg-owner").value.trim(),
