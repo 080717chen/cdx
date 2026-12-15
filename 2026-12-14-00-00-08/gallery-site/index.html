@@ -46,8 +46,12 @@
         <input id="cfg-path" placeholder="例如 2026-12-14-00-00-08/gallery-site/" autocomplete="off" />
       </label>
       <p class="hint">文件在仓库根目录就留空。你现在的文件在子目录，请填上面示例那个值，末尾要带 / 。</p>
-      <label>访问令牌（Token）<input id="cfg-token" type="password" placeholder="github_pat_..." autocomplete="off" /></label>
+      <label>访问令牌（Token）
+        <input id="cfg-token" type="text" placeholder="github_pat_...（明文显示，可直接重新输入）" autocomplete="off" />
+      </label>
+      <p class="hint">现在是明文显示，你可以直接删掉旧令牌、粘贴新的，或点「清空令牌」。改完点「保存设置」生效。</p>
       <div class="modal-actions">
+        <button id="btn-cfg-clear-token" class="t-btn">清空令牌</button>
         <button id="btn-cfg-cancel" class="t-btn">取消</button>
         <button id="btn-cfg-save" class="t-btn primary">保存设置</button>
       </div>
