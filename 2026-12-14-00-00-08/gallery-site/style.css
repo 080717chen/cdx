@@ -60,6 +60,23 @@ body::before {
 .edit-btn { background: var(--lime); color: #24330a; border-color: var(--lime); font-weight: 700; }
 .icon-btn:hover, .edit-btn:hover { filter: brightness(1.08); }
 
+/* 音量控制：喇叭按钮 + 滑块 */
+.volume-ctrl { display: flex; align-items: center; gap: 6px; }
+.vol-slider {
+  -webkit-appearance: none; appearance: none;
+  width: 84px; height: 5px; border-radius: 4px; cursor: pointer;
+  background: rgba(255, 255, 255, .35); outline: none;
+}
+.vol-slider::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 14px; height: 14px; border-radius: 50%;
+  background: var(--lime); border: 1px solid #1c4f7c; cursor: pointer;
+}
+.vol-slider::-moz-range-thumb {
+  width: 14px; height: 14px; border-radius: 50%;
+  background: var(--lime); border: 1px solid #1c4f7c; cursor: pointer;
+}
+
 .layout { display: flex; gap: 22px; align-items: flex-start; margin-top: 18px; }
 .sidebar { width: 250px; flex: 0 0 250px; display: flex; flex-direction: column; gap: 12px; }
 .cat-btn {
@@ -217,4 +234,10 @@ body::before {
   .cat-sub { display: none; }
   .grid { grid-template-columns: 1fr; }
   .toolbar { flex-wrap: wrap; justify-content: center; }
+  .topbar { padding: 10px 12px; }
+  .brand { font-size: 16px; }
+  .top-actions { gap: 6px; }
+  .icon-btn, .edit-btn { padding: 6px 9px; }
+  .icon-btn { width: 32px; }
+  .vol-slider { width: 52px; }
 }
