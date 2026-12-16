@@ -4,12 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>学院画廊</title>
-  <link rel="stylesheet" href="style.css?v=20261216201800" />
+  <link rel="stylesheet" href="style.css?v=20261216202600" />
 </head>
 <body>
-  <audio id="bgm" loop preload="auto">
-    <source src="images/bgm.m4a" type="audio/mp4" />
-  </audio>
+  <audio id="bgm" loop preload="none"></audio>
   <div class="page">
     <header class="topbar">
       <div class="brand"><span class="brand-icon">▣</span><span id="site-title">学院画廊</span><button id="btn-edit-title" class="title-edit" hidden>改标题</button></div>
@@ -125,13 +123,13 @@
     <button class="lb-close" id="lb-close" title="关闭">×</button>
     <button class="lb-nav lb-prev" id="lb-prev" title="上一张">‹</button>
     <figure class="lb-figure">
-      <img id="lb-img" alt="原图" />
+      <img id="lb-img" alt="原图" decoding="async" />
       <figcaption id="lb-caption"></figcaption>
     </figure>
     <button class="lb-nav lb-next" id="lb-next" title="下一张">›</button>
   </div>
 
   <div class="toast" id="toast" hidden></div>
-  <script src="app.js?v=20261216201800"></script>
+  <script src="app.js?v=20261216202600"></script>
 </body>
 </html>
