@@ -4,17 +4,17 @@
     {
       "id": "story",
       "name": "高级",
-      "sub": "ENDING ARCHIVE"
+      "sub": ""
     },
     {
       "id": "daily",
       "name": "日常留影",
-      "sub": "DAILY MOMENTS"
+      "sub": ""
     },
     {
       "id": "song",
       "name": "主题曲",
-      "sub": "THEME SONGS"
+      "sub": ""
     }
   ],
   "cards": [
