@@ -91,6 +91,7 @@
     <div class="modal-box">
       <h2>怎么用</h2>
       <ol class="help-list">
+        <li>浏览模式下点任意图片，可放大查看原图；左右箭头或键盘 ← → 切换，Esc 或点 × 关闭。</li>
         <li>点右上角「进入编辑模式」，输入密码后才能编辑（无需 Token）。</li>
         <li>标题旁点「改标题」可改网站名；分类右侧有「改」「删」，工具栏有「＋ 新增分类」，全部都能改。</li>
         <li>卡片上也有「改」「删」，可以直接拖动排序。</li>
@@ -99,6 +100,16 @@
       </ol>
       <div class="modal-actions"><button id="btn-info-close" class="t-btn primary">知道了</button></div>
     </div>
+  </div>
+
+  <div class="lightbox" id="lightbox" hidden>
+    <button class="lb-close" id="lb-close" title="关闭">×</button>
+    <button class="lb-nav lb-prev" id="lb-prev" title="上一张">‹</button>
+    <figure class="lb-figure">
+      <img id="lb-img" alt="原图" />
+      <figcaption id="lb-caption"></figcaption>
+    </figure>
+    <button class="lb-nav lb-next" id="lb-next" title="下一张">›</button>
   </div>
 
   <div class="toast" id="toast" hidden></div>
