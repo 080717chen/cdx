@@ -19,13 +19,13 @@ body {
     repeating-linear-gradient(90deg, rgba(255,255,255,.10) 0 1px, transparent 1px 44px),
     linear-gradient(160deg, #78b9df 0%, #a9d9e9 45%, #d6eef2 100%);
 }
-/* 底部淡化圣诞树背景：固定在视口底部，不干扰内容 */
-body::before {
+/* 圣诞树背景：贴在卡片内容区，淡化 */
+body::before { content: none; }
+.content::before {
   content: "";
-  position: fixed; left: 0; right: 0; bottom: 0;
-  height: 62vh;
-  background: url("images/bg-christmas.jpg") center bottom / auto 100% no-repeat;
-  opacity: .28;
+  position: absolute; inset: 0;
+  background: url("images/bg-christmas.jpg") center center / cover no-repeat;
+  opacity: .22;
   pointer-events: none;
   z-index: 0;
 }
@@ -72,8 +72,8 @@ body::before {
 .cat-btn .cat-name { display: block; font-size: 18px; font-weight: 700; }
 .cat-btn .cat-sub { display: block; font-size: 11px; margin-top: 4px; opacity: .7; letter-spacing: 1px; }
 
-.content { flex: 1; min-width: 0; }
-.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.content { flex: 1; min-width: 0; position: relative; }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; position: relative; z-index: 1; }
 .card {
   position: relative; border: 4px solid #fff; border-radius: 5px;
   background: var(--paper); overflow: hidden;
