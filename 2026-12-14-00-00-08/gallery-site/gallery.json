@@ -1,9 +1,9 @@
 {
-  "title": "学院画廊",
+  "title": "Christmas",
   "categories": [
     {
       "id": "story",
-      "name": "故事结局",
+      "name": "高级",
       "sub": "ENDING ARCHIVE"
     },
     {
@@ -21,16 +21,16 @@
     {
       "id": "s01",
       "category": "story",
-      "title": "点击「改」输入标题",
-      "image": "images/card-mxpzkp0y.jpg",
-      "tag": "NEW",
+      "title": "天皇",
+      "image": "images/card-mxq24vrv.jpg",
+      "tag": "",
       "highlight": false
     },
     {
       "id": "s02",
       "category": "story",
-      "title": "点击「改」输入标题",
-      "image": "images/placeholder.svg",
+      "title": "天皇",
+      "image": "images/card-mxq25ei2.jpg",
       "tag": "",
       "highlight": false
     },
