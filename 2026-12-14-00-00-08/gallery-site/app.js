@@ -57,6 +57,25 @@
     toastTimer = setTimeout(function () { t.hidden = true; }, isError ? 8000 : 4000);
   }
 
+  // 页面内确认框：替代浏览器 confirm()，避免 iframe/WebView 里被静默拦截导致删除失效
+  let confirmResolve = null;
+  function askConfirm(msg, title) {
+    return new Promise(function (resolve) {
+      confirmResolve = resolve;
+      el("confirm-title").textContent = title || "确认操作";
+      el("confirm-msg").textContent = msg;
+      el("confirm-modal").hidden = false;
+    });
+  }
+  function closeConfirm(result) {
+    el("confirm-modal").hidden = true;
+    if (confirmResolve) {
+      const r = confirmResolve;
+      confirmResolve = null;
+      r(result);
+    }
+  }
+
   async function loadData() {
     try {
       const res = await fetch("gallery.json?t=" + Date.now(), { cache: "no-store" });
@@ -122,13 +141,17 @@
     });
   }
 
-  function removeCategory(cat) {
+  async function removeCategory(cat) {
     if (data.categories.length <= 1) {
       showToast("至少保留一个分类。", true);
       return;
     }
     const count = data.cards.filter(function (c) { return c.category === cat.id; }).length;
-    if (!confirm("确定删除分类「" + cat.name + "」吗？\n该分类下的 " + count + " 张卡片会一起删除。删除后点「保存全部」才生效。")) return;
+    const ok = await askConfirm(
+      "确定删除分类「" + cat.name + "」吗？\n该分类下的 " + count + " 张卡片会一起删除。删除后点「保存全部」才生效。",
+      "删除分类"
+    );
+    if (!ok) return;
     data.categories = data.categories.filter(function (c) { return c.id !== cat.id; });
     data.cards = data.cards.filter(function (c) { return c.category !== cat.id; });
     if (currentCategory === cat.id) currentCategory = data.categories[0].id;
@@ -264,12 +287,17 @@
         });
         const delBtn = document.createElement("button");
         delBtn.textContent = "删";
-        delBtn.addEventListener("click", function (ev) {
+        delBtn.addEventListener("mousedown", function (ev) { ev.stopPropagation(); });
+        delBtn.addEventListener("touchstart", function (ev) { ev.stopPropagation(); });
+        delBtn.addEventListener("click", async function (ev) {
+          ev.preventDefault();
           ev.stopPropagation();
-          if (!confirm("确定删除这张卡片吗？保存后才会真正生效。")) return;
+          const ok = await askConfirm("确定删除这张卡片吗？删除后点「保存全部」才会真正生效。", "删除卡片");
+          if (!ok) return;
           const idx = data.cards.findIndex(function (c) { return c.id === card.id; });
           if (idx >= 0) data.cards.splice(idx, 1);
           render();
+          showToast("已删除，记得点「保存全部」。");
         });
         tools.appendChild(editBtn);
         tools.appendChild(delBtn);
@@ -584,6 +612,27 @@
       render();
       openCardModal(card);
     });
+
+    // 清空空白：删除所有仍使用占位图的卡片（真正有图的不受影响）
+    el("btn-clear-empty").addEventListener("click", async function () {
+      const empties = data.cards.filter(function (c) {
+        return !c.image || c.image.indexOf("placeholder") >= 0;
+      });
+      if (!empties.length) { showToast("没有空白占位卡片。"); return; }
+      const ok = await askConfirm(
+        "检测到 " + empties.length + " 张空白占位卡片，确定全部删除吗？\n已上传真实图片的卡片不会受影响。删除后点「保存全部」才生效。",
+        "清空空白卡片"
+      );
+      if (!ok) return;
+      const ids = empties.map(function (c) { return c.id; });
+      data.cards = data.cards.filter(function (c) { return ids.indexOf(c.id) < 0; });
+      render();
+      showToast("已删除 " + ids.length + " 张空白卡片，记得点「保存全部」。");
+    });
+
+    // 自定义确认框按钮
+    el("btn-confirm-cancel").addEventListener("click", function () { closeConfirm(false); });
+    el("btn-confirm-ok").addEventListener("click", function () { closeConfirm(true); });
 
     function submitPassword() {
       const val = el("pwd-input").value;
