@@ -260,14 +260,15 @@
     const grid = el("grid");
     grid.innerHTML = "";
     const cards = currentCards();
-    cards.forEach(function (card) {
+    cards.forEach(function (card, index) {
       const wrap = document.createElement("div");
       wrap.className = "card" + (card.highlight ? " highlight" : "") + (editing ? " editing" : "");
       wrap.draggable = editing;
 
       const img = document.createElement("img");
       img.className = "card-img";
-      img.loading = "lazy";
+      // 图片组优先全部显示：不加 lazy，前几张给高优先级；图片本身很小，全部加载很快
+      img.fetchPriority = index < 6 ? "high" : "auto";
       img.decoding = "async";
       const preview = localPreview[card.id];
       img.src = preview || card.image || "images/placeholder.svg";
@@ -360,15 +361,15 @@
     renderSidebar();
     renderGrid();
     updateCounter();
-    // 首屏渲染完成后，浏览器空闲时在后台预热当前分类图片，点开秒开
+    // 图片组已优先加载；浏览器空闲时再把所有分类图片预热进缓存，
+    // 这样切分类、点开任意一张大图都能秒开（已在缓存的会被浏览器自动去重）
+    const warmAll = function () {
+      data.cards.forEach(function (c) { warmImage(c.image); });
+    };
     if (typeof requestIdleCallback === "function") {
-      requestIdleCallback(function () {
-        currentCards().forEach(function (c) { warmImage(c.image); });
-      });
+      requestIdleCallback(warmAll);
     } else {
-      setTimeout(function () {
-        currentCards().forEach(function (c) { warmImage(c.image); });
-      }, 800);
+      setTimeout(warmAll, 800);
     }
   }
 
