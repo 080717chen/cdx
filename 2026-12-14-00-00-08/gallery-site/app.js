@@ -144,32 +144,70 @@
   }
 
   let lightboxIndex = 0;
-  function openLightbox(card) {
+  let focusRect = null;
+  function openLightbox(card, thumbImg) {
     const cards = currentCards();
     lightboxIndex = cards.findIndex(function (c) { return c.id === card.id; });
     if (lightboxIndex < 0) lightboxIndex = 0;
-    renderLightbox();
+    focusRect = thumbImg ? thumbImg.getBoundingClientRect() : null;
+    renderLightbox(true);
     el("lightbox").hidden = false;
     document.body.style.overflow = "hidden";
   }
-  function renderLightbox() {
+  function renderLightbox(focus) {
     const cards = currentCards();
     if (!cards.length) return;
     const card = cards[lightboxIndex];
     const preview = localPreview[card.id];
-    el("lb-img").src = preview || card.image || "images/placeholder.svg";
-    el("lb-img").alt = card.title || "";
+    const img = el("lb-img");
+    img.src = preview || card.image || "images/placeholder.svg";
+    img.alt = card.title || "";
     el("lb-caption").textContent = card.title || "";
+
+    const figure = document.querySelector(".lb-figure");
+    if (!figure) return;
+    const animate = function () {
+      if (focus && focusRect && focusRect.width) {
+        // 从被点击缩略图的位置/尺寸，放大聚焦到画面中心的原图
+        const target = figure.getBoundingClientRect();
+        if (!target.width) return;
+        const sx = focusRect.width / target.width;
+        const sy = focusRect.height / target.height;
+        const dx = (focusRect.left + focusRect.width / 2) - (target.left + target.width / 2);
+        const dy = (focusRect.top + focusRect.height / 2) - (target.top + target.height / 2);
+        figure.style.transition = "none";
+        figure.style.transformOrigin = "center center";
+        figure.style.transform = "translate(" + dx + "px," + dy + "px) scale(" + sx + "," + sy + ")";
+        figure.style.opacity = "0.35";
+        void figure.offsetWidth;
+        figure.style.transition = "transform .42s cubic-bezier(.2,.8,.2,1), opacity .3s ease-out";
+        figure.style.transform = "none";
+        figure.style.opacity = "1";
+      } else {
+        // 切换图片时的聚焦放大
+        figure.style.transition = "none";
+        figure.style.transform = "scale(.94)";
+        figure.style.opacity = "0.65";
+        void figure.offsetWidth;
+        figure.style.transition = "transform .28s ease-out, opacity .28s ease-out";
+        figure.style.transform = "none";
+        figure.style.opacity = "1";
+      }
+      focusRect = null;
+    };
+    if (img.complete) requestAnimationFrame(animate);
+    else img.onload = function () { requestAnimationFrame(animate); };
   }
   function closeLightbox() {
     el("lightbox").hidden = true;
     document.body.style.overflow = "";
+    focusRect = null;
   }
   function stepLightbox(delta) {
     const cards = currentCards();
     if (!cards.length) return;
     lightboxIndex = (lightboxIndex + delta + cards.length) % cards.length;
-    renderLightbox();
+    renderLightbox(false);
   }
 
   function renderGrid() {
@@ -195,7 +233,7 @@
       if (!editing) {
         img.style.cursor = "zoom-in";
         img.addEventListener("click", function () {
-          openLightbox(card);
+          openLightbox(card, img);
         });
       }
       wrap.appendChild(img);
