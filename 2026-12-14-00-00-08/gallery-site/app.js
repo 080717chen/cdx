@@ -453,7 +453,42 @@
     render();
   }
 
+  // 背景音乐：尝试自动播放（单曲循环），浏览器拦截时等首次交互再播；按钮切换静音
+  function setupBgm() {
+    const bgm = el("bgm");
+    const btn = el("btn-bgm");
+    if (!bgm || !btn) return;
+    bgm.volume = 0.6;
+    let muted = false;
+    function tryPlay() {
+      const p = bgm.play();
+      if (p && typeof p.catch === "function") p.catch(function () {});
+    }
+    tryPlay();
+    // 很多浏览器禁止未经交互自动播放，首次点击页面任意处后再尝试
+    const resume = function () {
+      if (!muted) tryPlay();
+      document.removeEventListener("click", resume);
+      document.removeEventListener("touchstart", resume);
+    };
+    document.addEventListener("click", resume);
+    document.addEventListener("touchstart", resume);
+    // 页面从后台切回时继续播放
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden && !muted) tryPlay();
+    });
+    btn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      muted = !muted;
+      bgm.muted = muted;
+      btn.textContent = muted ? "🔇" : "🔊";
+      btn.title = muted ? "开启背景音乐" : "关闭背景音乐";
+      if (!muted) tryPlay();
+    });
+  }
+
   function attachEvents() {
+    setupBgm();
     el("btn-edit").addEventListener("click", toggleEdit);
     el("btn-exit").addEventListener("click", function () { if (editing) toggleEdit(); });
     el("btn-save").addEventListener("click", saveAll);
