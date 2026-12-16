@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>学院画廊</title>
-  <link rel="stylesheet" href="style.css?v=20261216191200" />
+  <link rel="stylesheet" href="style.css?v=20261216192400" />
 </head>
 <body>
   <audio id="bgm" loop preload="auto">
@@ -14,7 +14,10 @@
     <header class="topbar">
       <div class="brand"><span class="brand-icon">▣</span><span id="site-title">学院画廊</span><button id="btn-edit-title" class="title-edit" hidden>改标题</button></div>
       <div class="top-actions">
-        <button id="btn-bgm" class="icon-btn" title="关闭背景音乐">🔊</button>
+        <div class="volume-ctrl">
+          <button id="btn-bgm" class="icon-btn" title="关闭背景音乐">🔊</button>
+          <input id="vol-slider" class="vol-slider" type="range" min="0" max="100" value="60" title="音量大小" aria-label="音量大小" />
+        </div>
         <button id="btn-info" class="icon-btn" title="使用说明">?</button>
         <button id="btn-edit" class="edit-btn">进入编辑模式</button>
       </div>
@@ -117,6 +120,6 @@
   </div>
 
   <div class="toast" id="toast" hidden></div>
-  <script src="app.js?v=20261216191200"></script>
+  <script src="app.js?v=20261216192400"></script>
 </body>
 </html>
