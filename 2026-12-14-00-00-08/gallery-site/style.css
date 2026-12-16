@@ -174,13 +174,13 @@ body::before {
 .lightbox[hidden] { display: none; }
 .lb-figure {
   margin: 0;
-  max-width: 84vw; max-height: 88vh;
-  display: flex; flex-direction: column; align-items: center; gap: 14px;
+  max-width: 84vw; max-height: 94vh;
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
   will-change: transform, opacity;
 }
 .lb-figure img {
   display: block;
-  width: 84vw; max-width: 84vw; max-height: 78vh;
+  width: 84vw; max-width: 84vw; max-height: 72vh;
   height: auto;
   object-fit: contain;
   border-radius: 10px;
@@ -198,23 +198,23 @@ body::before {
   color: #fff; font-size: 28px; line-height: 1; cursor: pointer;
 }
 .lb-close:hover { background: rgba(255,255,255,.25); }
+/* 切换按钮：放在放大图片下方的横向按钮条 */
+.lb-navbar { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 4px; }
 .lb-nav {
-  position: absolute; top: 50%; transform: translateY(-50%);
-  width: 52px; height: 72px; border-radius: 10px;
-  border: 1px solid rgba(255,255,255,.4); background: rgba(255,255,255,.12);
-  color: #fff; font-size: 40px; line-height: 1; cursor: pointer;
+  min-width: 116px; padding: 10px 18px; border-radius: 10px;
+  border: 1px solid rgba(255,255,255,.45); background: rgba(255,255,255,.14);
+  color: #fff; font-size: 16px; font-weight: 700; line-height: 1; cursor: pointer;
+  transition: background .15s ease, transform .1s ease;
 }
-.lb-nav:hover { background: rgba(255,255,255,.25); }
-.lb-prev { left: 1.5vw; }
-.lb-next { right: 1.5vw; }
+.lb-nav:hover { background: rgba(255,255,255,.28); }
+.lb-nav:active { transform: scale(.96); }
 @media (max-width: 640px) {
   .lightbox { padding: 2vh 2vw; }
-  .lb-figure { max-width: 98vw; max-height: 96vh; gap: 8px; }
-  .lb-figure img { width: 94vw; max-width: 94vw; max-height: 86vh; }
+  .lb-figure { max-width: 98vw; max-height: 96vh; gap: 10px; }
+  .lb-figure img { width: 94vw; max-width: 94vw; max-height: 76vh; }
   .lb-figure figcaption { font-size: 13px; }
-  .lb-nav { width: 36px; height: 52px; font-size: 28px; }
-  .lb-prev { left: 2px; }
-  .lb-next { right: 2px; }
+  .lb-navbar { gap: 10px; margin-top: 2px; }
+  .lb-nav { min-width: 0; flex: 1; max-width: 160px; padding: 12px 8px; font-size: 15px; }
   .lb-close { top: 10px; right: 10px; width: 38px; height: 38px; font-size: 24px; }
 }
 
