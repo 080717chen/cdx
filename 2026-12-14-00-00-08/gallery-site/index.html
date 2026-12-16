@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>学院画廊</title>
-  <link rel="stylesheet" href="style.css?v=20261216203000" />
+  <link rel="stylesheet" href="style.css?v=20261216203600" />
 </head>
 <body>
   <audio id="bgm" loop preload="none"></audio>
@@ -121,15 +121,17 @@
 
   <div class="lightbox" id="lightbox" hidden>
     <button class="lb-close" id="lb-close" title="关闭">×</button>
-    <button class="lb-nav lb-prev" id="lb-prev" title="上一张">‹</button>
     <figure class="lb-figure">
       <img id="lb-img" alt="原图" decoding="async" />
       <figcaption id="lb-caption"></figcaption>
+      <div class="lb-navbar">
+        <button class="lb-nav lb-prev" id="lb-prev" title="上一张">‹ 上一张</button>
+        <button class="lb-nav lb-next" id="lb-next" title="下一张">下一张 ›</button>
+      </div>
     </figure>
-    <button class="lb-nav lb-next" id="lb-next" title="下一张">›</button>
   </div>
 
   <div class="toast" id="toast" hidden></div>
-  <script src="app.js?v=20261216203000"></script>
+  <script src="app.js?v=20261216203600"></script>
 </body>
 </html>
