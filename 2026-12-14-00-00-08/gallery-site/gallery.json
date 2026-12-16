@@ -1,26 +1,150 @@
 {
   "title": "学院画廊",
   "categories": [
-    { "id": "story", "name": "故事结局", "sub": "ENDING ARCHIVE" },
-    { "id": "daily", "name": "日常留影", "sub": "DAILY MOMENTS" },
-    { "id": "song", "name": "主题曲", "sub": "THEME SONGS" }
+    {
+      "id": "story",
+      "name": "故事结局",
+      "sub": "ENDING ARCHIVE"
+    },
+    {
+      "id": "daily",
+      "name": "日常留影",
+      "sub": "DAILY MOMENTS"
+    },
+    {
+      "id": "song",
+      "name": "主题曲",
+      "sub": "THEME SONGS"
+    }
   ],
   "cards": [
-    { "id": "s01", "category": "story", "title": "点击「改」输入标题", "image": "images/placeholder.svg", "tag": "NEW", "highlight": false },
-    { "id": "s02", "category": "story", "title": "点击「改」输入标题", "image": "images/placeholder.svg", "tag": "", "highlight": false },
-    { "id": "s03", "category": "story", "title": "点击「改」输入标题", "image": "images/placeholder.svg", "tag": "", "highlight": false },
-    { "id": "s04", "category": "story", "title": "点击「改」输入标题", "image": "images/placeholder.svg", "tag": "", "highlight": false },
-    { "id": "s05", "category": "story", "title": "点击「改」输入标题", "image": "images/placeholder.svg", "tag": "", "highlight": false },
-    { "id": "s06", "category": "story", "title": "点击「改」输入标题", "image": "images/placeholder.svg", "tag": "", "highlight": false },
-    { "id": "s07", "category": "story", "title": "点击「改」输入标题", "image": "images/placeholder.svg", "tag": "", "highlight": false },
-    { "id": "s08", "category": "story", "title": "点击「改」输入标题", "image": "images/placeholder.svg", "tag": "", "highlight": true },
-    { "id": "s09", "category": "story", "title": "点击「改」输入标题", "image": "images/placeholder.svg", "tag": "", "highlight": false },
-    { "id": "s10", "category": "story", "title": "点击「改」输入标题", "image": "images/placeholder.svg", "tag": "", "highlight": false },
-    { "id": "s11", "category": "story", "title": "点击「改」输入标题", "image": "images/placeholder.svg", "tag": "", "highlight": false },
-    { "id": "s12", "category": "story", "title": "点击「改」输入标题", "image": "images/placeholder.svg", "tag": "", "highlight": false },
-    { "id": "d01", "category": "daily", "title": "点击「改」输入标题", "image": "images/placeholder.svg", "tag": "", "highlight": false },
-    { "id": "d02", "category": "daily", "title": "点击「改」输入标题", "image": "images/placeholder.svg", "tag": "", "highlight": false },
-    { "id": "m01", "category": "song", "title": "点击「改」输入标题", "image": "images/placeholder.svg", "tag": "", "highlight": false },
-    { "id": "m02", "category": "song", "title": "点击「改」输入标题", "image": "images/placeholder.svg", "tag": "", "highlight": false }
+    {
+      "id": "s01",
+      "category": "story",
+      "title": "点击「改」输入标题",
+      "image": "images/card-mxpngcpu.jpg",
+      "tag": "NEW",
+      "highlight": false
+    },
+    {
+      "id": "s02",
+      "category": "story",
+      "title": "点击「改」输入标题",
+      "image": "images/placeholder.svg",
+      "tag": "",
+      "highlight": false
+    },
+    {
+      "id": "s03",
+      "category": "story",
+      "title": "点击「改」输入标题",
+      "image": "images/placeholder.svg",
+      "tag": "",
+      "highlight": false
+    },
+    {
+      "id": "s04",
+      "category": "story",
+      "title": "点击「改」输入标题",
+      "image": "images/placeholder.svg",
+      "tag": "",
+      "highlight": false
+    },
+    {
+      "id": "s05",
+      "category": "story",
+      "title": "点击「改」输入标题",
+      "image": "images/placeholder.svg",
+      "tag": "",
+      "highlight": false
+    },
+    {
+      "id": "s06",
+      "category": "story",
+      "title": "点击「改」输入标题",
+      "image": "images/placeholder.svg",
+      "tag": "",
+      "highlight": false
+    },
+    {
+      "id": "s07",
+      "category": "story",
+      "title": "点击「改」输入标题",
+      "image": "images/placeholder.svg",
+      "tag": "",
+      "highlight": false
+    },
+    {
+      "id": "s08",
+      "category": "story",
+      "title": "点击「改」输入标题",
+      "image": "images/placeholder.svg",
+      "tag": "",
+      "highlight": true
+    },
+    {
+      "id": "s09",
+      "category": "story",
+      "title": "点击「改」输入标题",
+      "image": "images/placeholder.svg",
+      "tag": "",
+      "highlight": false
+    },
+    {
+      "id": "s10",
+      "category": "story",
+      "title": "点击「改」输入标题",
+      "image": "images/placeholder.svg",
+      "tag": "",
+      "highlight": false
+    },
+    {
+      "id": "s11",
+      "category": "story",
+      "title": "点击「改」输入标题",
+      "image": "images/placeholder.svg",
+      "tag": "",
+      "highlight": false
+    },
+    {
+      "id": "s12",
+      "category": "story",
+      "title": "点击「改」输入标题",
+      "image": "images/placeholder.svg",
+      "tag": "",
+      "highlight": false
+    },
+    {
+      "id": "d01",
+      "category": "daily",
+      "title": "点击「改」输入标题",
+      "image": "images/placeholder.svg",
+      "tag": "",
+      "highlight": false
+    },
+    {
+      "id": "d02",
+      "category": "daily",
+      "title": "点击「改」输入标题",
+      "image": "images/placeholder.svg",
+      "tag": "",
+      "highlight": false
+    },
+    {
+      "id": "m01",
+      "category": "song",
+      "title": "点击「改」输入标题",
+      "image": "images/placeholder.svg",
+      "tag": "",
+      "highlight": false
+    },
+    {
+      "id": "m02",
+      "category": "song",
+      "title": "点击「改」输入标题",
+      "image": "images/placeholder.svg",
+      "tag": "",
+      "highlight": false
+    }
   ]
 }
