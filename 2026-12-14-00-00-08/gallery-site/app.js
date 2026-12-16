@@ -1,6 +1,7 @@
 (function () {
   "use strict";
 
+  const SEED_DATA = {"title":"Christmas","categories":[{"id":"story","name":"高级","sub":""},{"id":"daily","name":"朽叶千咲牛逼","sub":""},{"id":"song","name":"鸣潮牛逼","sub":""}],"cards":[{"id":"s01","category":"story","title":"天皇","image":"images/card-mxq24vrv.jpg","tag":"","highlight":false},{"id":"s02","category":"story","title":"天皇","image":"images/card-mxq25ei2.jpg","tag":"","highlight":false},{"id":"s03","category":"story","title":"鸡哥","image":"images/card-mxq2khne.jpg","tag":"","highlight":false},{"id":"s04","category":"story","title":"复仇者联盟吗","image":"images/card-mxq2m1iw.jpg","tag":"","highlight":false},{"id":"s05","category":"story","title":"猫","image":"images/card-mxq2mp1w.jpg","tag":"","highlight":false},{"id":"s06","category":"story","title":"狗","image":"images/card-mxq2mxts.jpg","tag":"","highlight":false},{"id":"s07","category":"story","title":"肉猪","image":"images/card-mxq2n6da.jpg","tag":"","highlight":false},{"id":"s08","category":"story","title":"崩铁玩家","image":"images/card-mxq2np7h.jpg","tag":"","highlight":true},{"id":"s09","category":"story","title":"鸣潮玩家代表","image":"images/card-mxq2oc62.jpg","tag":"","highlight":false},{"id":"s10","category":"story","title":"众生相","image":"images/card-mxq2opez.jpg","tag":"","highlight":false},{"id":"s11","category":"story","title":"依旧众生相","image":"images/card-mxq2p7kz.jpg","tag":"","highlight":false},{"id":"s12","category":"story","title":"又是众生相","image":"images/card-mxq2pylu.jpg","tag":"","highlight":false},{"id":"d01","category":"daily","title":"1111","image":"images/card-mxq2vu39.jpg","tag":"","highlight":false},{"id":"d02","category":"daily","title":"111111","image":"images/card-mxq2w2fc.jpg","tag":"","highlight":false},{"id":"m01","category":"song","title":"galgame","image":"images/card-mxq2xcjs.jpg","tag":"","highlight":false},{"id":"m02","category":"song","title":"好大","image":"images/card-mxq2z5wd.jpg","tag":"","highlight":false},{"id":"cmxq2pzr5","category":"story","title":"还是众生相","image":"images/card-mxq2qdvl.jpg","tag":"","highlight":false},{"id":"cmxq2qgg1","category":"story","title":"众生相pro","image":"images/card-mxq2r1wr.jpg","tag":"","highlight":false},{"id":"cmxq2r3e1","category":"story","title":"众生相promax","image":"images/card-mxq2rgqp.jpg","tag":"","highlight":false},{"id":"cmxq2z709","category":"song","title":"卡提希娅线","image":"images/card-mxq307h0.jpg","tag":"","highlight":false},{"id":"cmxq309bs","category":"song","title":"御姐牛逼","image":"images/card-mxq31jgv.jpg","tag":"","highlight":false},{"id":"cmxq31ko8","category":"song","title":"百合牛逼","image":"images/card-mxq323a8.jpg","tag":"","highlight":false}]};
   const DEFAULT_DATA = {
     categories: [
       { id: "story", name: "故事结局", sub: "ENDING ARCHIVE" },
@@ -76,17 +77,49 @@
     }
   }
 
-  async function loadData() {
+  const CACHE_KEY = "gallery-data-cache";
+
+  function readCache() {
     try {
-      const res = await fetch("gallery.json?t=" + Date.now(), { cache: "no-store" });
+      const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
+      // 必须有真实卡片才作为首屏数据；空缓存(0张)不作为首屏，避免误显示空白
+      if (cached && Array.isArray(cached.cards) && cached.cards.length > 0 &&
+          Array.isArray(cached.categories) && cached.categories.length > 0) return cached;
+    } catch (e) {}
+    return null;
+  }
+
+  function writeCache(json) {
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify(json)); } catch (e) {}
+  }
+
+  // 带超时的 fetch：手机网络差时 fetch 可能永远挂起，必须设上限
+  function fetchWithTimeout(url, ms) {
+    return new Promise(function (resolve, reject) {
+      let done = false;
+      const timer = setTimeout(function () {
+        if (!done) { done = true; reject(new Error("timeout")); }
+      }, ms);
+      fetch(url, { cache: "no-store" })
+        .then(function (res) { if (!done) { done = true; clearTimeout(timer); resolve(res); } })
+        .catch(function (e) { if (!done) { done = true; clearTimeout(timer); reject(e); } });
+    });
+  }
+
+  async function loadData(timeoutMs) {
+    try {
+      const res = await fetchWithTimeout("gallery.json?t=" + Date.now(), timeoutMs || 6000);
       if (res.ok) {
         const json = await res.json();
-        if (json && Array.isArray(json.cards)) return json;
+        if (json && Array.isArray(json.cards)) {
+          writeCache(json);
+          return json;
+        }
       }
     } catch (e) {
-      /* 本地直接双击打开时会失败，使用内存数据 */
+      /* 网络失败/超时：回退到本地缓存 */
     }
-    return DEFAULT_DATA;
+    return readCache() || SEED_DATA;
   }
 
   function currentCards() {
@@ -743,11 +776,23 @@
   }
 
   async function init() {
-    data = await loadData();
+    // 第一步：立刻用本地缓存渲染，杜绝白屏（手机网络差时 fetch 可能挂起很久）
+    const cached = readCache();
+    if (cached) data = cached;
     if (!data.categories || !data.categories.length) data.categories = DEFAULT_DATA.categories;
     currentCategory = data.categories[0].id;
     attachEvents();
     render();
+
+    // 第二步：后台拉最新数据，成功则刷新界面
+    const fresh = await loadData(6000);
+    if (fresh && JSON.stringify(fresh) !== JSON.stringify(data)) {
+      data = fresh;
+      if (!data.categories || !data.categories.length) data.categories = DEFAULT_DATA.categories;
+      const stillExists = data.categories.some(function (c) { return c.id === currentCategory; });
+      if (!stillExists) currentCategory = data.categories[0].id;
+      render();
+    }
   }
 
   init();
