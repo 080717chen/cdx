@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>管理后台</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body { overflow: auto; }
+    .admin-wrap { position: relative; z-index: 1; width: min(680px, 94vw); margin: 5vh auto; background: rgba(255,255,255,.92); border-radius: 18px; padding: 32px; box-shadow: 0 20px 50px rgba(70,120,110,.25); }
+    .admin-head { display:flex; align-items:center; justify-content:space-between; margin-bottom: 22px; }
+    .admin-head h1 { font-size: 24px; }
+    .admin-head a { font-size: 13px; color: var(--ink-soft); text-decoration: none; }
+    .admin-head a:hover { color: var(--ink); }
+    .field { margin-bottom: 16px; }
+    .field label { display:block; font-size: 13px; font-weight:700; margin-bottom: 7px; color: var(--ink-soft); }
+    .field input, .field select, .field textarea {
+      width: 100%; padding: 11px 13px; border: 1.5px solid #cfe0db; border-radius: 9px;
+      font-size: 14px; font-family: inherit; color: var(--ink); background: #fff; outline: none;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--green); }
+    .btn { display:inline-block; border:0; border-radius: 9px; padding: 11px 18px; font-size: 14px; font-weight:700; cursor:pointer; font-family: inherit; }
+    .btn-primary { background: linear-gradient(100deg, #8fc5a1, #7bb694); color:#fff; }
+    .btn-primary:hover { filter: brightness(1.05); }
+    .btn:disabled { opacity:.6; cursor:not-allowed; }
+    .tabs { display:flex; gap:8px; margin-bottom: 20px; border-bottom: 2px solid #e6f0ed; }
+    .tab { border:0; background:none; padding: 10px 16px; font-size:14px; font-weight:700; color:var(--ink-soft); cursor:pointer; border-bottom: 2px solid transparent; margin-bottom:-2px; font-family:inherit; }
+    .tab.active { color: var(--ink); border-bottom-color: var(--green); }
+    .hint { font-size: 12px; color: var(--ink-soft); line-height: 1.7; margin-bottom: 14px; }
+    .msg { padding: 11px 14px; border-radius: 9px; font-size: 13px; margin-bottom: 16px; display:none; }
+    .msg.ok { display:block; background:#e4f5ea; color:#256b46; }
+    .msg.err { display:block; background:#fdeaea; color:#a33; }
+    textarea#configText { width:100%; height: 340px; font-family: ui-monospace, "Courier New", monospace; font-size: 12px; line-height:1.5; resize: vertical; }
+    .login-card { max-width: 400px; margin: 12vh auto; }
+    .login-card .sub { font-size: 13px; color:var(--ink-soft); margin-bottom: 24px; }
+    .hidden { display:none !important; }
+  </style>
+</head>
+<body>
+  <div class="bg-decor" aria-hidden="true">
+    <svg class="bg-grid" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+      <defs><pattern id="adminGrid" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M 48 0 L 0 0 0 48" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1"/></pattern></defs>
+      <rect width="100%" height="100%" fill="url(#adminGrid)"/>
+    </svg>
+  </div>
+
+  <!-- 登录 -->
+  <div class="admin-wrap login-card" id="loginView">
+    <div class="admin-head"><h1 id="loginTitle">管理后台</h1></div>
+    <p class="sub" id="loginSubtitle">请输入密码以管理图片与文字</p>
+    <div class="field">
+      <label for="passwordInput" id="pwdLabel">密码</label>
+      <input type="password" id="passwordInput" placeholder="••••••••" autocomplete="current-password">
+    </div>
+    <div id="loginMsg" class="msg"></div>
+    <button class="btn btn-primary" id="loginBtn" style="width:100%">进入后台</button>
+    <p style="margin-top:16px"><a href="index.html">← 返回游客页面</a></p>
+  </div>
+
+  <!-- 管理面板 -->
+  <div class="admin-wrap hidden" id="panelView">
+    <div class="admin-head">
+      <h1 id="panelTitle">管理后台</h1>
+      <div><a href="index.html" id="backLink">返回游客页面</a> · <a href="#" id="logoutLink">退出</a></div>
+    </div>
+    <div class="tabs">
+      <button class="tab active" data-tab="images" id="tabImages">图片管理</button>
+      <button class="tab" data-tab="texts" id="tabTexts">文字管理</button>
+    </div>
+
+    <!-- 图片管理 -->
+    <div id="pane-images">
+      <p class="hint" id="uploadHint">选择一张卡片，上传新图片替换它。支持 JPG / PNG / WebP，最大 5MB。</p>
+      <div class="field">
+        <label for="cardSelect" id="selectLabel">选择卡片</label>
+        <select id="cardSelect"></select>
+      </div>
+      <div class="field">
+        <label for="fileInput" id="chooseLabel">选择图片文件</label>
+        <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp">
+      </div>
+      <div id="uploadMsg" class="msg"></div>
+      <button class="btn btn-primary" id="uploadBtn">上传到网站</button>
+    </div>
+
+    <!-- 文字管理 -->
+    <div id="pane-texts" class="hidden">
+      <p class="hint" id="textsHint">这里显示网站的全部文字。修改后保存，刷新游客页面即可生效。</p>
+      <div class="field"><textarea id="configText" spellcheck="false"></textarea></div>
+      <div id="saveMsg" class="msg"></div>
+      <button class="btn btn-primary" id="saveBtn">保存文字修改</button>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
