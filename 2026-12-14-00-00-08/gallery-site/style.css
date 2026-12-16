@@ -180,8 +180,8 @@ body::before {
 }
 .lb-figure img {
   display: block;
-  max-width: 84vw; max-height: 78vh;
-  width: auto; height: auto;
+  width: 84vw; max-width: 84vw; max-height: 78vh;
+  height: auto;
   object-fit: contain;
   border-radius: 10px;
   background: #fff;
@@ -210,7 +210,7 @@ body::before {
 @media (max-width: 640px) {
   .lightbox { padding: 2vh 2vw; }
   .lb-figure { max-width: 98vw; max-height: 96vh; gap: 8px; }
-  .lb-figure img { max-width: 98vw; max-height: 86vh; }
+  .lb-figure img { width: 94vw; max-width: 94vw; max-height: 86vh; }
   .lb-figure figcaption { font-size: 13px; }
   .lb-nav { width: 36px; height: 52px; font-size: 28px; }
   .lb-prev { left: 2px; }
