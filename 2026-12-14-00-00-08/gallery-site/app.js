@@ -453,13 +453,46 @@
     render();
   }
 
-  // 背景音乐：尝试自动播放（单曲循环），浏览器拦截时等首次交互再播；按钮切换静音
+  // 背景音乐：单曲循环、自动播放；滑块调音量（记忆），按钮切换静音
   function setupBgm() {
     const bgm = el("bgm");
     const btn = el("btn-bgm");
+    const slider = el("vol-slider");
     if (!bgm || !btn) return;
-    bgm.volume = 0.6;
+
+    // 读取上次保存的音量（0~1），默认 0.6
+    let volume = 0.6;
+    try {
+      const saved = parseFloat(localStorage.getItem("gallery-volume"));
+      if (!isNaN(saved) && saved >= 0 && saved <= 1) volume = saved;
+    } catch (e) {}
+    bgm.volume = volume;
     let muted = false;
+
+    function updateIcon() {
+      const effective = muted ? 0 : bgm.volume;
+      btn.textContent = effective <= 0 ? "🔇" : (effective < 0.5 ? "🔉" : "🔊");
+      btn.title = muted ? "开启背景音乐" : "关闭背景音乐";
+    }
+
+    if (slider) {
+      slider.value = String(Math.round(volume * 100));
+      slider.addEventListener("input", function () {
+        const val = Math.max(0, Math.min(1, Number(slider.value) / 100));
+        bgm.volume = val;
+        try { localStorage.setItem("gallery-volume", String(val)); } catch (e) {}
+        if (val > 0) {
+          muted = false;
+          bgm.muted = false;
+          tryPlay();
+        }
+        updateIcon();
+      });
+      // 滑块点击不要触发页面首次交互的自动播放恢复逻辑
+      slider.addEventListener("click", function (e) { e.stopPropagation(); });
+    }
+    updateIcon();
+
     function tryPlay() {
       const p = bgm.play();
       if (p && typeof p.catch === "function") p.catch(function () {});
@@ -481,9 +514,8 @@
       e.stopPropagation();
       muted = !muted;
       bgm.muted = muted;
-      btn.textContent = muted ? "🔇" : "🔊";
-      btn.title = muted ? "开启背景音乐" : "关闭背景音乐";
-      if (!muted) tryPlay();
+      updateIcon();
+      if (!muted && bgm.volume > 0) tryPlay();
     });
   }
 
