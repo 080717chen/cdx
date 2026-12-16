@@ -19,16 +19,16 @@ body {
     repeating-linear-gradient(90deg, rgba(255,255,255,.10) 0 1px, transparent 1px 44px),
     linear-gradient(160deg, #78b9df 0%, #a9d9e9 45%, #d6eef2 100%);
 }
-/* 圣诞树背景：贴在卡片内容区，淡化 */
-body::before { content: none; }
-.content::before {
+/* 圣诞树背景：固定在视口，手机/电脑都可见，淡化不挡内容 */
+body::before {
   content: "";
-  position: absolute; inset: 0;
+  position: fixed; inset: 0;
   background: url("images/bg-christmas.jpg") center center / cover no-repeat;
-  opacity: .22;
+  opacity: .32;
   pointer-events: none;
   z-index: 0;
 }
+.content::before { content: none; }
 
 [hidden] { display: none !important; }
 
