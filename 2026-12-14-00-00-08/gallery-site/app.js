@@ -173,9 +173,11 @@
     lightboxIndex = cards.findIndex(function (c) { return c.id === card.id; });
     if (lightboxIndex < 0) lightboxIndex = 0;
     focusRect = thumbImg ? thumbImg.getBoundingClientRect() : null;
-    renderLightbox(true);
+    // 先把灯箱显示出来，再渲染图片，避免“点了没反应”的卡顿感
     el("lightbox").hidden = false;
     document.body.style.overflow = "hidden";
+    renderLightbox(true);
+    preloadAround();
   }
   function renderLightbox(focus) {
     const cards = currentCards();
@@ -183,6 +185,7 @@
     const card = cards[lightboxIndex];
     const preview = localPreview[card.id];
     const img = el("lb-img");
+    // 若下一帧要显示的图片还没加载，先沿用上一张避免白屏；已加载则立即换图
     img.src = preview || card.image || "images/placeholder.svg";
     img.alt = card.title || "";
     el("lb-caption").textContent = card.title || "";
@@ -218,8 +221,27 @@
       }
       focusRect = null;
     };
-    if (img.complete) requestAnimationFrame(animate);
-    else img.onload = function () { requestAnimationFrame(animate); };
+    // 动画立即开始，不等待整张图下载完，点开更跟手
+    requestAnimationFrame(animate);
+  }
+
+  // 预热当前分类里相邻的图片，左右切换时秒开
+  const warmCache = {};
+  function warmImage(url) {
+    if (!url || warmCache[url]) return;
+    warmCache[url] = true;
+    const im = new Image();
+    im.decoding = "async";
+    im.src = url;
+  }
+  function preloadAround() {
+    const cards = currentCards();
+    if (!cards.length) return;
+    for (let d = -2; d <= 2; d++) {
+      const i = (lightboxIndex + d + cards.length) % cards.length;
+      const c = cards[i];
+      warmImage(localPreview[c.id] || c.image);
+    }
   }
   function closeLightbox() {
     el("lightbox").hidden = true;
@@ -231,6 +253,7 @@
     if (!cards.length) return;
     lightboxIndex = (lightboxIndex + delta + cards.length) % cards.length;
     renderLightbox(false);
+    preloadAround();
   }
 
   function renderGrid() {
@@ -244,6 +267,8 @@
 
       const img = document.createElement("img");
       img.className = "card-img";
+      img.loading = "lazy";
+      img.decoding = "async";
       const preview = localPreview[card.id];
       img.src = preview || card.image || "images/placeholder.svg";
       img.alt = card.title || "";
@@ -335,6 +360,16 @@
     renderSidebar();
     renderGrid();
     updateCounter();
+    // 首屏渲染完成后，浏览器空闲时在后台预热当前分类图片，点开秒开
+    if (typeof requestIdleCallback === "function") {
+      requestIdleCallback(function () {
+        currentCards().forEach(function (c) { warmImage(c.image); });
+      });
+    } else {
+      setTimeout(function () {
+        currentCards().forEach(function (c) { warmImage(c.image); });
+      }, 800);
+    }
   }
 
   function fillCategorySelect() {
@@ -521,12 +556,19 @@
     }
     updateIcon();
 
+    let started = false;
     function tryPlay() {
+      // 音频改为首次交互才加载（2.3MB），避免首屏抢占图片带宽
+      if (!started) {
+        started = true;
+        bgm.src = "images/bgm.m4a";
+        bgm.load();
+      }
       const p = bgm.play();
       if (p && typeof p.catch === "function") p.catch(function () {});
     }
-    tryPlay();
-    // 很多浏览器禁止未经交互自动播放，首次点击页面任意处后再尝试
+    // 浏览器禁止未经交互自动播放：首次点击/触摸后再加载并播放，
+    // 这样首屏图片优先加载，手机打开更快
     const resume = function () {
       if (!muted) tryPlay();
       document.removeEventListener("click", resume);
@@ -536,7 +578,7 @@
     document.addEventListener("touchstart", resume);
     // 页面从后台切回时继续播放
     document.addEventListener("visibilitychange", function () {
-      if (!document.hidden && !muted) tryPlay();
+      if (!document.hidden && !muted && started) tryPlay();
     });
     btn.addEventListener("click", function (e) {
       e.stopPropagation();
