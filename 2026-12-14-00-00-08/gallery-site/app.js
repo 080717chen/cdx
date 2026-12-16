@@ -143,6 +143,35 @@
     el("cat-modal").hidden = false;
   }
 
+  let lightboxIndex = 0;
+  function openLightbox(card) {
+    const cards = currentCards();
+    lightboxIndex = cards.findIndex(function (c) { return c.id === card.id; });
+    if (lightboxIndex < 0) lightboxIndex = 0;
+    renderLightbox();
+    el("lightbox").hidden = false;
+    document.body.style.overflow = "hidden";
+  }
+  function renderLightbox() {
+    const cards = currentCards();
+    if (!cards.length) return;
+    const card = cards[lightboxIndex];
+    const preview = localPreview[card.id];
+    el("lb-img").src = preview || card.image || "images/placeholder.svg";
+    el("lb-img").alt = card.title || "";
+    el("lb-caption").textContent = card.title || "";
+  }
+  function closeLightbox() {
+    el("lightbox").hidden = true;
+    document.body.style.overflow = "";
+  }
+  function stepLightbox(delta) {
+    const cards = currentCards();
+    if (!cards.length) return;
+    lightboxIndex = (lightboxIndex + delta + cards.length) % cards.length;
+    renderLightbox();
+  }
+
   function renderGrid() {
     const grid = el("grid");
     grid.innerHTML = "";
@@ -163,6 +192,12 @@
           img.src = "images/placeholder.svg";
         }
       };
+      if (!editing) {
+        img.style.cursor = "zoom-in";
+        img.addEventListener("click", function () {
+          openLightbox(card);
+        });
+      }
       wrap.appendChild(img);
 
       const body = document.createElement("div");
@@ -384,6 +419,19 @@
     el("btn-edit").addEventListener("click", toggleEdit);
     el("btn-exit").addEventListener("click", function () { if (editing) toggleEdit(); });
     el("btn-save").addEventListener("click", saveAll);
+
+    el("lb-close").addEventListener("click", closeLightbox);
+    el("lb-prev").addEventListener("click", function () { stepLightbox(-1); });
+    el("lb-next").addEventListener("click", function () { stepLightbox(1); });
+    el("lightbox").addEventListener("click", function (e) {
+      if (e.target === el("lightbox")) closeLightbox();
+    });
+    document.addEventListener("keydown", function (e) {
+      if (el("lightbox").hidden) return;
+      if (e.key === "Escape") closeLightbox();
+      else if (e.key === "ArrowLeft") stepLightbox(-1);
+      else if (e.key === "ArrowRight") stepLightbox(1);
+    });
 
     el("btn-edit-title").addEventListener("click", function () {
       el("site-title-input").value = data.title || "学院画廊";
