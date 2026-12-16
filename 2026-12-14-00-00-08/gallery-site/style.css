@@ -15,13 +15,24 @@ body {
   font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
   color: var(--ink);
   background:
-    linear-gradient(rgba(214, 238, 242, .55), rgba(214, 238, 242, .55)),
-    url("images/bg-christmas.jpg") center center / cover no-repeat fixed;
+    repeating-linear-gradient(0deg, rgba(255,255,255,.10) 0 1px, transparent 1px 44px),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.10) 0 1px, transparent 1px 44px),
+    linear-gradient(160deg, #78b9df 0%, #a9d9e9 45%, #d6eef2 100%);
+}
+/* 底部淡化圣诞树背景：固定在视口底部，不干扰内容 */
+body::before {
+  content: "";
+  position: fixed; left: 0; right: 0; bottom: 0;
+  height: 62vh;
+  background: url("images/bg-christmas.jpg") center bottom / auto 100% no-repeat;
+  opacity: .28;
+  pointer-events: none;
+  z-index: 0;
 }
 
 [hidden] { display: none !important; }
 
-.page { max-width: 1440px; margin: 0 auto; padding: 18px 22px 90px; }
+.page { position: relative; z-index: 1; max-width: 1440px; margin: 0 auto; padding: 18px 22px 90px; }
 
 .topbar {
   display: flex; align-items: center; justify-content: space-between;
