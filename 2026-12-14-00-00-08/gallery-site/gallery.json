@@ -8,12 +8,12 @@
     },
     {
       "id": "daily",
-      "name": "鸣潮牛逼",
+      "name": "朽叶千咲牛逼",
       "sub": ""
     },
     {
       "id": "song",
-      "name": "主题曲",
+      "name": "鸣潮牛逼",
       "sub": ""
     }
   ],
@@ -133,16 +133,16 @@
     {
       "id": "m01",
       "category": "song",
-      "title": "点击「改」输入标题",
-      "image": "images/placeholder.svg",
+      "title": "galgame",
+      "image": "images/card-mxq2xcjs.jpg",
       "tag": "",
       "highlight": false
     },
     {
       "id": "m02",
       "category": "song",
-      "title": "点击「改」输入标题",
-      "image": "images/placeholder.svg",
+      "title": "好大",
+      "image": "images/card-mxq2z5wd.jpg",
       "tag": "",
       "highlight": false
     },
@@ -175,6 +175,30 @@
       "category": "story",
       "title": "点击「改」输入标题",
       "image": "images/placeholder.svg",
+      "tag": "",
+      "highlight": false
+    },
+    {
+      "id": "cmxq2z709",
+      "category": "song",
+      "title": "卡提希娅线",
+      "image": "images/card-mxq307h0.jpg",
+      "tag": "",
+      "highlight": false
+    },
+    {
+      "id": "cmxq309bs",
+      "category": "song",
+      "title": "御姐牛逼",
+      "image": "images/card-mxq31jgv.jpg",
+      "tag": "",
+      "highlight": false
+    },
+    {
+      "id": "cmxq31ko8",
+      "category": "song",
+      "title": "百合牛逼",
+      "image": "images/card-mxq323a8.jpg",
       "tag": "",
       "highlight": false
     }
