@@ -15,9 +15,8 @@ body {
   font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
   color: var(--ink);
   background:
-    repeating-linear-gradient(0deg, rgba(255,255,255,.10) 0 1px, transparent 1px 44px),
-    repeating-linear-gradient(90deg, rgba(255,255,255,.10) 0 1px, transparent 1px 44px),
-    linear-gradient(160deg, #78b9df 0%, #a9d9e9 45%, #d6eef2 100%);
+    linear-gradient(rgba(214, 238, 242, .55), rgba(214, 238, 242, .55)),
+    url("images/bg-christmas.jpg") center center / cover no-repeat fixed;
 }
 
 [hidden] { display: none !important; }
