@@ -12,7 +12,7 @@
     background:
       radial-gradient(1100px 760px at 50% 40%, #16325a 0%, #0b1b36 45%, #050b18 100%);
   }
-  #scene { display: block; width: 100vw; height: 100vh; }
+  #scene { display: block; width: 100vw; height: 100vh; touch-action: none; cursor: crosshair; }
 
   .hud {
     position: fixed; top: 0; left: 0; right: 0; z-index: 5;
@@ -84,7 +84,14 @@
   let bulbs = [];      // 大彩灯球
   let sparks = [];     // 上升萤火 / 金色火花
   let meteors = [];    // 流星
+  let bursts = [];     // 交互迸发粒子
+  let ripples = [];    // 点击/拖动涟漪
   let treeTip = { x: 0, y: 0 }, treeBase = 0, treeR = 0;
+
+  // —— 交互状态 ——
+  let pointer = { x: -9999, y: -9999, down: false, id: null, active: false };
+  const EXCITE_R = () => Math.min(W, H) * 0.16;   // 影响半径
+  let exciteIdle = 0;   // 松手后残留激发，随时间缓慢衰减 0→1→0
 
   const COLORS = [
     [255, 86, 116],   // ruby
@@ -261,6 +268,14 @@
     for (let i = 0; i < sparkCount; i++) spawnSpark(true);
 
     meteors = [];
+    bursts = [];
+    ripples = [];
+
+    // 给所有树体粒子补交互字段
+    for (const b of branches) {
+      b.ex = 0;          // 激发亮度 0~1
+      b.dx = 0; b.dy = 0; // 被推开后的位移
+    }
   }
 
   function spawnSpark(initial) {
@@ -336,6 +351,48 @@
     });
   }
 
+  // —— 交互：激发半径内的粒子（点亮 + 向外推开 + 变色）——
+  function exciteAt(x, y, strength) {
+    const R = EXCITE_R(), R2 = R * R;
+    for (const b of branches) {
+      const dx = b.x - x, dy = b.y - y;
+      const d2 = dx * dx + dy * dy;
+      if (d2 > R2) continue;
+      const d = Math.sqrt(d2) || 0.001;
+      const f = 1 - d / R;                       // 中心强、边缘弱
+      const push = f * f * 16 * strength;        // 被推开的力度
+      b.dx += (dx / d) * push;
+      b.dy += (dy / d) * push;
+      b.ex = Math.min(1, b.ex + f * 0.9 * strength);
+    }
+    // 彩灯球也一起点亮
+    for (const b of bulbs) {
+      const dx = b.x - x, dy = b.y - y, d = Math.hypot(dx, dy);
+      if (d < R) b.ex = Math.min(1, (b.ex || 0) + (1 - d / R) * strength);
+    }
+  }
+
+  function spawnBurst(x, y) {
+    const n = 16;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * 6.283 + rand(-0.2, 0.2);
+      const sp = rand(1.2, 3.6);
+      bursts.push({
+        x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+        life: 1, decay: rand(0.012, 0.03),
+        c: COLORS[(Math.random() * COLORS.length) | 0], s: rand(1.4, 2.8)
+      });
+    }
+    ripples.push({ x, y, r: 4, life: 1 });
+    if (ripples.length > 12) ripples.shift();
+  }
+
+  // 指针坐标（CSS 像素）
+  function pointerPos(e) {
+    const r = canvas.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
+
   function frame(now) {
     const time = (now - t0) / 1000;
     const dt = Math.min(2.5, (now - (frame.last || now)) / 16.67);
@@ -365,13 +422,22 @@
     glow(W / 2, treeBase + 2, treeR * 0.7,  [255, 214, 140], 0.10);
 
     // 树体：锐利的银白发光粒子（收紧光晕、提亮核心，避免糊成一团）
+    // 被交互激发的粒子：位移缓慢回弹、亮度缓慢衰减（松手后的黯淡效果）
     for (const b of branches) {
+      // 位移回弹 + 激发衰减
+      b.dx *= 0.90; b.dy *= 0.90;
+      b.ex *= 0.955;
+      if (b.ex < 0.004) b.ex = 0;
+      const px = b.x + b.dx, py = b.y + b.dy;
       const tw = 0.55 + 0.45 * Math.sin(time * b.sp + b.ph);
       const a = (0.16 + 0.5 * b.z) * tw;
-      glow(b.x, b.y, b.s * 3.4, [150, 200, 255], a * 0.30);   // 外层光晕收窄
-      glow(b.x, b.y, b.s * 1.7, [212, 236, 255], a * 0.50);
-      ctx.fillStyle = "rgba(246,251,255," + Math.min(1, a * 0.9 + 0.28).toFixed(3) + ")"; // 核心更亮
-      ctx.beginPath(); ctx.arc(b.x, b.y, Math.max(0.55, b.s * 0.42), 0, 6.283); ctx.fill();
+      const ex = b.ex;
+      // 激发时偏暖金色、光晕变大
+      glow(px, py, b.s * (3.4 + ex * 4.5), ex > 0 ? [255, 206, 110] : [150, 200, 255], a * 0.30 + ex * 0.28);
+      glow(px, py, b.s * (1.7 + ex * 2.2), ex > 0 ? [255, 236, 180] : [212, 236, 255], a * 0.50 + ex * 0.34);
+      ctx.fillStyle = "rgba(" + (ex > 0.02 ? "255,248,220" : "246,251,255") + "," +
+        Math.min(1, a * 0.9 + 0.28 + ex * 0.5).toFixed(3) + ")";
+      ctx.beginPath(); ctx.arc(px, py, Math.max(0.55, b.s * (0.42 + ex * 0.7)), 0, 6.283); ctx.fill();
     }
 
     // 缠绕彩灯串：连续的小彩灯（小光晕 + 清晰亮点）
@@ -385,10 +451,34 @@
     // 大彩灯球
     for (const b of bulbs) {
       const tw = 0.5 + 0.5 * Math.sin(time * b.sp + b.ph);
-      glow(b.x, b.y, b.s * 6.0, b.c, 0.18 + 0.38 * tw);        // 光晕收窄
-      glow(b.x, b.y, b.s * 2.2, b.c, 0.6 + 0.4 * tw);
-      ctx.fillStyle = "rgba(255,255,255," + (0.7 + 0.3 * tw).toFixed(3) + ")";
-      ctx.beginPath(); ctx.arc(b.x, b.y, b.s * 0.5, 0, 6.283); ctx.fill();
+      const bex = b.ex || 0;
+      if (bex) b.ex *= 0.955;
+      glow(b.x, b.y, b.s * (6.0 + bex * 8), b.c, 0.18 + 0.38 * tw + bex * 0.4);
+      glow(b.x, b.y, b.s * (2.2 + bex * 2), b.c, 0.6 + 0.4 * tw);
+      ctx.fillStyle = "rgba(255,255,255," + Math.min(1, 0.7 + 0.3 * tw + bex * 0.3).toFixed(3) + ")";
+      ctx.beginPath(); ctx.arc(b.x, b.y, b.s * (0.5 + bex * 0.5), 0, 6.283); ctx.fill();
+    }
+
+    // 点击涟漪
+    for (let i = ripples.length - 1; i >= 0; i--) {
+      const rp = ripples[i];
+      rp.r += 3.6 * dt; rp.life -= 0.028 * dt;
+      if (rp.life <= 0) { ripples.splice(i, 1); continue; }
+      ctx.strokeStyle = "rgba(255,224,150," + (0.55 * rp.life).toFixed(3) + ")";
+      ctx.lineWidth = 1.6 + 2 * rp.life;
+      ctx.beginPath(); ctx.arc(rp.x, rp.y, rp.r, 0, 6.283); ctx.stroke();
+    }
+
+    // 交互迸发粒子
+    for (let i = bursts.length - 1; i >= 0; i--) {
+      const p = bursts[i];
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      p.vx *= 0.96; p.vy *= 0.96;
+      p.life -= p.decay * dt;
+      if (p.life <= 0) { bursts.splice(i, 1); continue; }
+      glow(p.x, p.y, p.s * 6, p.c, 0.55 * p.life);
+      ctx.fillStyle = "rgba(255,250,235," + (0.85 * p.life).toFixed(3) + ")";
+      ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(0.5, p.s * 0.5), 0, 6.283); ctx.fill();
     }
 
     // 上升萤火 / 火花
@@ -436,6 +526,46 @@
 
     raf = requestAnimationFrame(frame);
   }
+
+  // —— 指针交互：点击 / 拖动激发粒子，松手后缓慢黯淡 ——
+  let lastStir = { x: -9999, y: -9999 };
+  function stirAt(p, strength) {
+    exciteAt(p.x, p.y, strength);
+    lastStir = p;
+  }
+  canvas.addEventListener("pointerdown", function (e) {
+    const p = pointerPos(e);
+    pointer.down = true; pointer.active = true; pointer.id = e.pointerId;
+    pointer.x = p.x; pointer.y = p.y;
+    try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+    stirAt(p, 1);
+    spawnBurst(p.x, p.y);
+  });
+  canvas.addEventListener("pointermove", function (e) {
+    const p = pointerPos(e);
+    pointer.x = p.x; pointer.y = p.y;
+    if (!pointer.down) return;
+    // 沿拖动路径补点，避免快速移动断档
+    const dist = Math.hypot(p.x - lastStir.x, p.y - lastStir.y);
+    const steps = Math.min(10, Math.max(1, Math.ceil(dist / 14)));
+    for (let i = 1; i <= steps; i++) {
+      const f = i / steps;
+      exciteAt(lastStir.x + (p.x - lastStir.x) * f,
+               lastStir.y + (p.y - lastStir.y) * f, 0.5);
+    }
+    lastStir = p;
+    if (Math.random() < 0.3) spawnBurst(p.x, p.y);
+  });
+  function endPointer(e) {
+    if (e && e.pointerId != null && pointer.id != null && e.pointerId !== pointer.id) return;
+    pointer.down = false;
+    pointer.id = null;
+    // 不立即熄灭：粒子 ex 会在 frame 里以 0.955 系数缓慢衰减，形成黯淡效果
+  }
+  canvas.addEventListener("pointerup", endPointer);
+  canvas.addEventListener("pointercancel", endPointer);
+  window.addEventListener("pointerup", endPointer);
+  canvas.addEventListener("contextmenu", function (e) { e.preventDefault(); });
 
   window.addEventListener("resize", function () {
     cancelAnimationFrame(raf);
