@@ -222,6 +222,11 @@
     img.src = preview || card.image || "images/placeholder.svg";
     img.alt = card.title || "";
     el("lb-caption").textContent = card.title || "";
+    const commentLink = el("lb-comment");
+    if (commentLink) {
+      const base = "https://gallery-guestbook.app.workbuddy.host/?sharecode=JNP5ETIYV2";
+      commentLink.href = base + "&photo=" + encodeURIComponent(card.id || "") + "&title=" + encodeURIComponent(card.title || "");
+    }
 
     const figure = document.querySelector(".lb-figure");
     if (!figure) return;
