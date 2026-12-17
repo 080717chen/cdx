@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>学院画廊</title>
-  <link rel="stylesheet" href="style.css?v=20261216204200" />
+  <link rel="stylesheet" href="style.css?v=20261217090000" />
 </head>
 <body>
   <audio id="bgm" loop preload="none"></audio>
@@ -16,6 +16,7 @@
           <button id="btn-bgm" class="icon-btn" title="关闭背景音乐">🔊</button>
           <input id="vol-slider" class="vol-slider" type="range" min="0" max="100" value="60" title="音量大小" aria-label="音量大小" />
         </div>
+        <a id="btn-guestbook" class="guestbook-btn" href="https://gallery-guestbook.app.workbuddy.host/?sharecode=JNP5ETIYV2" target="_blank" rel="noopener noreferrer" title="打开留言板" onclick="try{var w=window.open(this.href,'_blank');if(w){return false}location.href=this.href;return false}catch(e){return true}">💬 留言</a>
         <button id="btn-info" class="icon-btn" title="使用说明">?</button>
         <button id="btn-edit" class="edit-btn">进入编辑模式</button>
       </div>
@@ -114,6 +115,7 @@
         <li>卡片上也有「改」「删」，可以直接拖动排序。</li>
         <li>改完点「保存全部」，会自动写回仓库，无需任何设置。</li>
         <li>约 1 分钟后刷新网页，手机和电脑都能看到新内容。</li>
+        <li>点右上角「💬 留言」，在新页面打开留言板，填昵称即可留言，所有人可见。</li>
       </ol>
       <div class="modal-actions"><button id="btn-info-close" class="t-btn primary">知道了</button></div>
     </div>
