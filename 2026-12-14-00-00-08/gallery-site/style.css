@@ -214,6 +214,9 @@ body::before {
 }
 .lb-nav:hover { background: rgba(255,255,255,.28); }
 .lb-nav:active { transform: scale(.96); }
+a.lb-nav { text-decoration: none; }
+.lb-comment { background: var(--lime); color: #24330a; border-color: var(--lime); }
+.lb-comment:hover { background: #e7ff88; filter: brightness(1.03); }
 @media (max-width: 640px) {
   .lightbox { padding: 2vh 2vw; }
   .lb-figure { max-width: 98vw; max-height: 96vh; gap: 10px; }
