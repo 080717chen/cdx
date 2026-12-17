@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>学院画廊</title>
-  <link rel="stylesheet" href="style.css?v=20261217140000" />
+  <link rel="stylesheet" href="style.css?v=20261217211600" />
 </head>
 <body>
   <audio id="bgm" loop preload="none"></audio>
@@ -16,9 +16,10 @@
           <button id="btn-bgm" class="icon-btn" title="关闭背景音乐">🔊</button>
           <input id="vol-slider" class="vol-slider" type="range" min="0" max="100" value="60" title="音量大小" aria-label="音量大小" />
         </div>
+        <a id="btn-tree" class="tree-btn" href="christmas-tree.html" target="_blank" rel="noopener noreferrer" title="打开圣诞树" onclick="try{var w=window.open(this.href,'_blank');if(w){return false}location.href=this.href;return false}catch(e){return true}">🎄 圣诞树</a>
         <a id="btn-guestbook" class="guestbook-btn" href="https://gallery-guestbook.app.workbuddy.host/?sharecode=JNP5ETIYV2" target="_blank" rel="noopener noreferrer" title="打开留言板" onclick="try{var w=window.open(this.href,'_blank');if(w){return false}location.href=this.href;return false}catch(e){return true}">💬 留言</a>
         <button id="btn-info" class="icon-btn" title="使用说明">?</button>
-        <button id="btn-edit" class="edit-btn">进入编辑模式</button>
+        <button id="btn-edit" class="edit-btn" title="进入编辑模式">改</button>
       </div>
     </header>
 
@@ -135,6 +136,6 @@
   </div>
 
   <div class="toast" id="toast" hidden></div>
-  <script src="app.js?v=20261217140000"></script>
+  <script src="app.js?v=20261217211600"></script>
 </body>
 </html>
