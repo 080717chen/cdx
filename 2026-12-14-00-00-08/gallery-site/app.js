@@ -537,7 +537,7 @@
     if (editing) {
       editing = false;
       editUnlocked = false;
-      el("btn-edit").textContent = "进入编辑模式";
+      el("btn-edit").textContent = "改";
       el("toolbar").hidden = true;
       render();
       return;
@@ -722,7 +722,7 @@
         el("pwd-modal").hidden = true;
         el("pwd-error").hidden = true;
         editing = true;
-        el("btn-edit").textContent = "浏览模式";
+        el("btn-edit").textContent = "退";
         el("toolbar").hidden = false;
         render();
         showToast("已解锁编辑模式。");
