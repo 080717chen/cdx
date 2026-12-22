@@ -90,7 +90,7 @@
 
   // —— 交互状态 ——
   let pointer = { x: -9999, y: -9999, down: false, id: null, active: false };
-  const EXCITE_R = () => Math.min(W, H) * 0.16;   // 影响半径
+  const EXCITE_R = () => Math.min(W, H) * 0.085;  // 影响半径（缩小）
   let exciteIdle = 0;   // 松手后残留激发，随时间缓慢衰减 0→1→0
 
   const COLORS = [
@@ -360,10 +360,10 @@
       if (d2 > R2) continue;
       const d = Math.sqrt(d2) || 0.001;
       const f = 1 - d / R;                       // 中心强、边缘弱
-      const push = f * f * 16 * strength;        // 被推开的力度
+      const push = f * f * 12 * strength;        // 被推开的力度
       b.dx += (dx / d) * push;
       b.dy += (dy / d) * push;
-      b.ex = Math.min(1, b.ex + f * 0.9 * strength);
+      b.ex = Math.min(0.75, b.ex + f * 0.65 * strength);
     }
     // 彩灯球也一起点亮
     for (const b of bulbs) {
@@ -379,8 +379,8 @@
       const sp = rand(1.2, 3.6);
       bursts.push({
         x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
-        life: 1, decay: rand(0.012, 0.03),
-        c: COLORS[(Math.random() * COLORS.length) | 0], s: rand(1.4, 2.8)
+        life: 1, decay: rand(0.018, 0.04),
+        c: [230, 242, 255], s: rand(1.2, 2.2)
       });
     }
     ripples.push({ x, y, r: 4, life: 1 });
@@ -432,12 +432,12 @@
       const tw = 0.55 + 0.45 * Math.sin(time * b.sp + b.ph);
       const a = (0.16 + 0.5 * b.z) * tw;
       const ex = b.ex;
-      // 激发时偏暖金色、光晕变大
-      glow(px, py, b.s * (3.4 + ex * 4.5), ex > 0 ? [255, 206, 110] : [150, 200, 255], a * 0.30 + ex * 0.28);
-      glow(px, py, b.s * (1.7 + ex * 2.2), ex > 0 ? [255, 236, 180] : [212, 236, 255], a * 0.50 + ex * 0.34);
-      ctx.fillStyle = "rgba(" + (ex > 0.02 ? "255,248,220" : "246,251,255") + "," +
-        Math.min(1, a * 0.9 + 0.28 + ex * 0.5).toFixed(3) + ")";
-      ctx.beginPath(); ctx.arc(px, py, Math.max(0.55, b.s * (0.42 + ex * 0.7)), 0, 6.283); ctx.fill();
+      // 激发时偏银白、柔和提亮（不偏金、不过曝）
+      glow(px, py, b.s * (3.4 + ex * 2.6), [150, 200, 255], a * 0.30 + ex * 0.20);
+      glow(px, py, b.s * (1.7 + ex * 1.5), [226, 240, 255], a * 0.50 + ex * 0.26);
+      ctx.fillStyle = "rgba(246,251,255," +
+        Math.min(1, a * 0.9 + 0.28 + ex * 0.32).toFixed(3) + ")";
+      ctx.beginPath(); ctx.arc(px, py, Math.max(0.55, b.s * (0.42 + ex * 0.35)), 0, 6.283); ctx.fill();
     }
 
     // 缠绕彩灯串：连续的小彩灯（小光晕 + 清晰亮点）
@@ -453,19 +453,19 @@
       const tw = 0.5 + 0.5 * Math.sin(time * b.sp + b.ph);
       const bex = b.ex || 0;
       if (bex) b.ex *= 0.955;
-      glow(b.x, b.y, b.s * (6.0 + bex * 8), b.c, 0.18 + 0.38 * tw + bex * 0.4);
-      glow(b.x, b.y, b.s * (2.2 + bex * 2), b.c, 0.6 + 0.4 * tw);
-      ctx.fillStyle = "rgba(255,255,255," + Math.min(1, 0.7 + 0.3 * tw + bex * 0.3).toFixed(3) + ")";
-      ctx.beginPath(); ctx.arc(b.x, b.y, b.s * (0.5 + bex * 0.5), 0, 6.283); ctx.fill();
+      glow(b.x, b.y, b.s * (6.0 + bex * 4), b.c, 0.18 + 0.38 * tw + bex * 0.16);
+      glow(b.x, b.y, b.s * (2.2 + bex * 1.2), b.c, 0.6 + 0.4 * tw);
+      ctx.fillStyle = "rgba(255,255,255," + Math.min(1, 0.7 + 0.3 * tw + bex * 0.18).toFixed(3) + ")";
+      ctx.beginPath(); ctx.arc(b.x, b.y, b.s * (0.5 + bex * 0.3), 0, 6.283); ctx.fill();
     }
 
-    // 点击涟漪
+    // 点击涟漪：白色、快速扩散
     for (let i = ripples.length - 1; i >= 0; i--) {
       const rp = ripples[i];
-      rp.r += 3.6 * dt; rp.life -= 0.028 * dt;
+      rp.r += 9.5 * dt; rp.life -= 0.024 * dt;
       if (rp.life <= 0) { ripples.splice(i, 1); continue; }
-      ctx.strokeStyle = "rgba(255,224,150," + (0.55 * rp.life).toFixed(3) + ")";
-      ctx.lineWidth = 1.6 + 2 * rp.life;
+      ctx.strokeStyle = "rgba(232,244,255," + (0.48 * rp.life).toFixed(3) + ")";
+      ctx.lineWidth = 1.0 + 1.2 * rp.life;
       ctx.beginPath(); ctx.arc(rp.x, rp.y, rp.r, 0, 6.283); ctx.stroke();
     }
 
@@ -476,8 +476,8 @@
       p.vx *= 0.96; p.vy *= 0.96;
       p.life -= p.decay * dt;
       if (p.life <= 0) { bursts.splice(i, 1); continue; }
-      glow(p.x, p.y, p.s * 6, p.c, 0.55 * p.life);
-      ctx.fillStyle = "rgba(255,250,235," + (0.85 * p.life).toFixed(3) + ")";
+      glow(p.x, p.y, p.s * 4.5, p.c, 0.38 * p.life);
+      ctx.fillStyle = "rgba(245,251,255," + (0.7 * p.life).toFixed(3) + ")";
       ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(0.5, p.s * 0.5), 0, 6.283); ctx.fill();
     }
 
