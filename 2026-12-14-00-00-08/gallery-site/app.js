@@ -570,6 +570,8 @@
     } catch (e) {}
     bgm.volume = volume;
     let muted = false;
+    try { muted = localStorage.getItem("gallery-muted") === "1"; } catch (e) {}
+    bgm.muted = muted;
 
     function updateIcon() {
       const effective = muted ? 0 : bgm.volume;
@@ -615,6 +617,13 @@
     };
     document.addEventListener("click", resume);
     document.addEventListener("touchstart", resume);
+    // 从开始页点击进入时已获得用户手势授权，直接续播背景音乐，不中断
+    try {
+      if (sessionStorage.getItem("gallery-bgm-continue") === "1") {
+        sessionStorage.removeItem("gallery-bgm-continue");
+        if (!muted) tryPlay();
+      }
+    } catch (e) {}
     // 页面从后台切回时继续播放
     document.addEventListener("visibilitychange", function () {
       if (!document.hidden && !muted && started) tryPlay();
@@ -623,6 +632,7 @@
       e.stopPropagation();
       muted = !muted;
       bgm.muted = muted;
+      try { localStorage.setItem("gallery-muted", muted ? "1" : "0"); } catch (err) {}
       updateIcon();
       if (!muted && bgm.volume > 0) tryPlay();
     });
