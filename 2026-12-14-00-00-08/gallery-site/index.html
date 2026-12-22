@@ -30,6 +30,10 @@
       from { transform: scale(1); }
       to   { transform: scale(1.045); }
     }
+    #snow {
+      position: fixed; inset: 0; z-index: 1;
+      display: block; pointer-events: none;
+    }
     .stage {
       position: fixed; inset: 0; z-index: 2;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -55,6 +59,8 @@
   <audio id="bgm" loop preload="auto">
     <source src="images/bgm.m4a" type="audio/mp4" />
   </audio>
+
+  <canvas id="snow"></canvas>
 
   <div class="stage" id="stage" role="button" aria-label="点击任意处进入画廊" tabindex="0">
     <div class="enter-hint">点击任意处进入</div>
@@ -97,6 +103,59 @@
       document.addEventListener("keydown", function (e) {
         if (e.key === "Enter" || e.key === " ") enter();
       });
+
+      // —— 雪花纷飞（与发光圣诞树页一致：远层细密慢飘 + 近层大颗快飘）——
+      const canvas = document.getElementById("snow");
+      const ctx = canvas.getContext("2d");
+      let W = 0, H = 0, DPR = 1, raf = 0, t0 = performance.now();
+      let snowFar = [], snowNear = [];
+      const rand = (a, b) => a + Math.random() * (b - a);
+
+      function mkSnow(count, r1, r2, v1, v2) {
+        const arr = [];
+        for (let i = 0; i < count; i++) arr.push({
+          x: Math.random() * W, y: Math.random() * H,
+          r: rand(r1, r2), vy: rand(v1, v2),
+          drift: rand(0.3, 1), ph: rand(0, 6.28)
+        });
+        return arr;
+      }
+      function resize() {
+        DPR = Math.min(window.devicePixelRatio || 1, 3);
+        W = window.innerWidth; H = window.innerHeight;
+        canvas.width = Math.round(W * DPR);
+        canvas.height = Math.round(H * DPR);
+        canvas.style.width = W + "px";
+        canvas.style.height = H + "px";
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+        snowFar  = mkSnow(Math.round(W * H / 6500),  0.5, 1.3, 0.12, 0.35);
+        snowNear = mkSnow(Math.round(W * H / 14000), 1.4, 3.2, 0.4,  1.0);
+      }
+      function frame(now) {
+        const time = (now - t0) / 1000;
+        const dt = Math.min(2.5, (now - (frame.last || now)) / 16.67);
+        frame.last = now;
+        ctx.clearRect(0, 0, W, H);
+        const drawSnow = (arr, mul) => {
+          for (const s of arr) {
+            s.y += s.vy * dt;
+            s.x += Math.sin(time * 0.8 + s.ph) * 0.3 * s.drift * dt;
+            if (s.y > H + 4) { s.y = -4; s.x = Math.random() * W; }
+            ctx.fillStyle = "rgba(238,246,255," + (0.2 + s.r * 0.1 * mul).toFixed(3) + ")";
+            ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.283); ctx.fill();
+          }
+        };
+        drawSnow(snowFar, 0.6);
+        drawSnow(snowNear, 1.2);
+        raf = requestAnimationFrame(frame);
+      }
+      window.addEventListener("resize", function () {
+        cancelAnimationFrame(raf);
+        resize();
+        raf = requestAnimationFrame(frame);
+      });
+      resize();
+      raf = requestAnimationFrame(frame);
     })();
   </script>
 </body>
