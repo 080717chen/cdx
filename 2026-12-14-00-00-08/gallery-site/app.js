@@ -11,12 +11,9 @@
     cards: []
   };
 
-  // 内置配置：令牌做反转 base64 混淆，避免明文直接被看到
-  const REPO_CFG = { owner: "080717chen", repo: "cdx", branch: "main", path: "2026-12-14-00-00-08/gallery-site/" };
-  const TOKEN_ARR = [116,118,129,117,130,111,108,125,110,129,108,62,62,80,94,100,94,79,96,78,61,128,88,93,101,78,127,70,86,97,64,82,93,108,95,79,78,80,82,101,134,65,100,134,98,102,112,112,61,122,130,115,80,70,135,114,113,89,66,65,131,116,96,112,79,96,110,129,84,69,120,89,126,94,92,87,100,81,102,91,65,63,86,78,84,87,134,119,117,97,125,68,119];
-  const PWD_ENC = "MTE0NTE0";
-  const decodeToken = () => TOKEN_ARR.map(n => String.fromCharCode(n - 13)).join("");
-  const checkPassword = (input) => input === atob(PWD_ENC);
+  // 写回走服务端代理：前端不含任何 GitHub 令牌与密码明文/哈希
+  const WORKER_URL = "https://gallery-write-proxy.3150825721.workers.dev";
+  let editPwd = "";
   let editUnlocked = false;
 
   let data = DEFAULT_DATA;
@@ -43,10 +40,6 @@
 
   function saveConfig(cfg) {
     localStorage.setItem("gallery-config", JSON.stringify(cfg));
-  }
-
-  function pathPrefix() {
-    return REPO_CFG.path;
   }
 
   function showToast(msg, isError) {
@@ -467,46 +460,31 @@
     return btoa(binary);
   }
 
-  function apiHeaders(withBody) {
-    const headers = {
-      "Accept": "application/vnd.github+json",
-      "Authorization": "Bearer " + decodeToken(),
-      "X-GitHub-Api-Version": "2022-11-28"
-    };
-    if (withBody) headers["Content-Type"] = "application/json";
-    return headers;
-  }
-
-  async function apiRequest(path, method, body) {
-    const url = "https://api.github.com/repos/" + REPO_CFG.owner + "/" + REPO_CFG.repo + "/contents/" + path;
-    const res = await fetch(url, {
-      method: method || "GET",
-      headers: apiHeaders(!!body),
-      body: body ? JSON.stringify(body) : undefined
-    });
+  // 所有写回请求经服务端代理，令牌与密码校验都在服务端完成
+  async function workerCall(op, extra) {
+    const url = WORKER_URL + (WORKER_URL.indexOf("?") >= 0 ? "&" : "?") + "t=" + Date.now();
+    let res;
+    try {
+      res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(Object.assign({ op: op, pwd: editPwd }, extra || {}))
+      });
+    } catch (e) {
+      throw new Error("无法连接服务端代理，请检查网络或稍后重试");
+    }
     const text = await res.text();
     let json = {};
-    try { json = JSON.parse(text); } catch (e) { json = { message: text }; }
-    if (!res.ok) throw new Error("GitHub 返回 " + res.status + "：" + (json.message || "请求失败"));
+    try { json = JSON.parse(text); } catch (e) { json = { ok: false, error: text }; }
+    if (!res.ok || json.ok === false) throw new Error(json.error || ("服务端返回 " + res.status));
     return json;
   }
 
   async function putFile(relPath, base64Content, message) {
-    const fullPath = pathPrefix() + relPath;
-    let sha = null;
-    try {
-      const current = await apiRequest(fullPath, "GET", null);
-      sha = current.sha;
-    } catch (e) {
-      if (e.message.indexOf("404") < 0) throw e;
-    }
-    const body = {
-      message: message,
-      content: base64Content,
-      branch: REPO_CFG.branch
-    };
-    if (sha) body.sha = sha;
-    return apiRequest(fullPath, "PUT", body);
+    const current = await workerCall("get", { path: relPath });
+    const body = { path: relPath, content: base64Content, message: message };
+    if (current && current.sha) body.sha = current.sha;
+    return workerCall("put", body);
   }
 
   function setBusy(isBusy) {
@@ -537,6 +515,7 @@
     if (editing) {
       editing = false;
       editUnlocked = false;
+      editPwd = "";
       el("btn-edit").textContent = "改";
       el("toolbar").hidden = true;
       render();
@@ -740,9 +719,15 @@
     el("btn-confirm-cancel").addEventListener("click", function () { closeConfirm(false); });
     el("btn-confirm-ok").addEventListener("click", function () { closeConfirm(true); });
 
-    function submitPassword() {
+    async function submitPassword() {
       const val = el("pwd-input").value;
-      if (checkPassword(val)) {
+      if (!val) { el("pwd-error").hidden = false; return; }
+      const btn = el("btn-pwd-ok");
+      btn.disabled = true;
+      btn.textContent = "验证中…";
+      try {
+        editPwd = val;
+        await workerCall("check");
         editUnlocked = true;
         el("pwd-modal").hidden = true;
         el("pwd-error").hidden = true;
@@ -751,10 +736,14 @@
         el("toolbar").hidden = false;
         render();
         showToast("已解锁编辑模式。");
-      } else {
+      } catch (e) {
+        editPwd = "";
         el("pwd-error").hidden = false;
         el("pwd-input").value = "";
         el("pwd-input").focus();
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "确定";
       }
     }
     el("btn-pwd-ok").addEventListener("click", submitPassword);
