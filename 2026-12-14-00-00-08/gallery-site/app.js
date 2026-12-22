@@ -597,13 +597,23 @@
     }
     updateIcon();
 
-    let started = false;
-    function tryPlay() {
+    let started = false, pendingSeek = null;
+    function applySeek() {
+      if (pendingSeek == null) return;
+      try { bgm.currentTime = pendingSeek; } catch (e) {}
+      pendingSeek = null;
+    }
+    bgm.addEventListener("loadedmetadata", applySeek);
+    function tryPlay(seek) {
       // 音频改为首次交互才加载（2.3MB），避免首屏抢占图片带宽
       if (!started) {
         started = true;
         bgm.src = "images/bgm.m4a";
         bgm.load();
+      }
+      if (typeof seek === "number" && seek > 0) {
+        pendingSeek = seek;
+        if (bgm.readyState >= 1) applySeek();
       }
       const p = bgm.play();
       if (p && typeof p.catch === "function") p.catch(function () {});
@@ -617,11 +627,16 @@
     };
     document.addEventListener("click", resume);
     document.addEventListener("touchstart", resume);
-    // 从开始页点击进入时已获得用户手势授权，直接续播背景音乐，不中断
+    // 从开始页点击进入：封面已在用户手势中启动并预热音频，
+    // 这里立即加载并带上进度续播，无需再点一次
     try {
       if (sessionStorage.getItem("gallery-bgm-continue") === "1") {
         sessionStorage.removeItem("gallery-bgm-continue");
-        if (!muted) tryPlay();
+        const t = parseFloat(sessionStorage.getItem("gallery-bgm-time") || "0");
+        sessionStorage.removeItem("gallery-bgm-time");
+        // 保留 resume 作为兜底：万一浏览器在跳转后拦截自动播放，
+        // 用户下一次点击仍能恢复声音
+        if (!muted) tryPlay(isNaN(t) ? 0 : t);
       }
     } catch (e) {}
     // 页面从后台切回时继续播放
