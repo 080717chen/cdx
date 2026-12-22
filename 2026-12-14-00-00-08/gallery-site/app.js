@@ -738,6 +738,7 @@
         showToast("已解锁编辑模式。");
       } catch (e) {
         editPwd = "";
+        el("pwd-error").textContent = e && e.message ? e.message : "密码错误，请重试。";
         el("pwd-error").hidden = false;
         el("pwd-input").value = "";
         el("pwd-input").focus();
