@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>学院画廊</title>
-  <link rel="stylesheet" href="style.css?v=20261222213200" />
+  <link rel="stylesheet" href="style.css?v=20261222215500" />
 </head>
 <body>
   <audio id="bgm" loop preload="none"></audio>
@@ -123,10 +123,15 @@
   </div>
 
   <div class="lightbox" id="lightbox" hidden>
-    <button class="lb-close" id="lb-close" title="关闭">×</button>
+    <div class="lb-tools">
+      <button class="lb-tool" id="lb-zoom" title="放大 / 还原（双击图片也可）" aria-pressed="false">🔍</button>
+      <a class="lb-tool" id="lb-download" title="下载原图" download>⬇</a>
+      <button class="lb-close" id="lb-close" title="关闭">×</button>
+    </div>
     <figure class="lb-figure">
       <img id="lb-img" alt="原图" decoding="async" />
       <figcaption id="lb-caption"></figcaption>
+      <div class="lb-counter" id="lb-counter"></div>
       <div class="lb-navbar">
         <button class="lb-nav lb-prev" id="lb-prev" title="上一张">‹ 上一张</button>
         <a class="lb-nav lb-comment" id="lb-comment" title="给这张照片留言" target="_blank" rel="noopener noreferrer">💬 留言</a>
@@ -136,6 +141,6 @@
   </div>
 
   <div class="toast" id="toast" hidden></div>
-  <script src="app.js?v=20261222213200"></script>
+  <script src="app.js?v=20261222215500"></script>
 </body>
 </html>
