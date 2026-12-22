@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>进入画廊</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; width: 100%; height: 100%; overflow: hidden;
+      background: #060d1a;
+      font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    /* 圣诞树背景底图（与画廊一致，淡化） */
+    body::before {
+      content: ""; position: fixed; inset: 0;
+      background: url("images/bg-christmas.jpg") center center / cover no-repeat;
+      opacity: .42; pointer-events: none; z-index: 0;
+      animation: breathe 12s ease-in-out infinite alternate;
+    }
+    body::after {
+      content: ""; position: fixed; inset: 0;
+      background:
+        radial-gradient(900px 700px at 50% 45%, rgba(14,34,66,.15) 0%, rgba(6,14,30,.62) 72%, rgba(4,9,20,.86) 100%);
+      pointer-events: none; z-index: 0;
+    }
+    @keyframes breathe {
+      from { transform: scale(1); }
+      to   { transform: scale(1.045); }
+    }
+    #snow {
+      position: fixed; inset: 0; z-index: 1;
+      display: block; pointer-events: none;
+    }
+    .stage {
+      position: fixed; inset: 0; z-index: 2;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 18px; text-align: center; padding: 24px; cursor: pointer;
+    }
+    /* 白色小字 */
+    .enter-hint {
+      color: #ffffff;
+      font-size: 14px; font-weight: 400; letter-spacing: .3em;
+      text-shadow: 0 0 14px rgba(255,255,255,.45), 0 1px 6px rgba(0,0,0,.6);
+      animation: pulse 2.4s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: .55; }
+      50%      { opacity: 1; }
+    }
+    @media (max-width: 640px) {
+      .enter-hint { font-size: 13px; letter-spacing: .22em; }
+    }
+  </style>
+</head>
+<body>
+  <audio id="bgm" loop preload="auto">
+    <source src="images/bgm.m4a" type="audio/mp4" />
+  </audio>
+
+  <canvas id="snow"></canvas>
+
+  <div class="stage" id="stage" role="button" aria-label="点击任意处进入画廊" tabindex="0">
+    <div class="enter-hint">点击任意处进入</div>
+  </div>
+
+  <script>
+    (function () {
+      const bgm = document.getElementById("bgm");
+      const stage = document.getElementById("stage");
+      let entered = false;
+
+      // 音量与画廊保持一致
+      let volume = 0.6;
+      try {
+        const saved = parseFloat(localStorage.getItem("gallery-volume"));
+        if (!isNaN(saved) && saved >= 0 && saved <= 1) volume = saved;
+      } catch (e) {}
+      bgm.volume = volume;
+      try {
+        if (localStorage.getItem("gallery-muted") === "1") bgm.muted = true;
+      } catch (e) {}
+
+      // 尝试自动播放（浏览器允许时立即响；否则等点击）
+      function playBgm() {
+        const p = bgm.play();
+        if (p && typeof p.catch === "function") p.catch(function () {});
+      }
+      playBgm();
+      document.addEventListener("pointerdown", playBgm, { once: true });
+
+      function enter() {
+        if (entered) return;
+        entered = true;
+        // 标记音乐已在用户交互中启动，画廊页直接续播不中断
+        try { sessionStorage.setItem("gallery-bgm-continue", "1"); } catch (e) {}
+        playBgm();
+        location.replace("gallery.html");
+      }
+      document.addEventListener("pointerdown", enter);
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") enter();
+      });
+
+      // —— 雪花 B 版：斜风密雪（密集斜吹 + 阵风强弱 + 速度线）——
+      const canvas = document.getElementById("snow");
+      const ctx = canvas.getContext("2d");
+      let W = 0, H = 0, DPR = 1, raf = 0, t0 = performance.now();
+      let flakes = [];
+      const rand = (a, b) => a + Math.random() * (b - a);
+
+      function resize() {
+        DPR = Math.min(window.devicePixelRatio || 1, 3);
+        W = window.innerWidth; H = window.innerHeight;
+        canvas.width = Math.round(W * DPR);
+        canvas.height = Math.round(H * DPR);
+        canvas.style.width = W + "px";
+        canvas.style.height = H + "px";
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+        flakes = [];
+        const count = Math.round(W * H / 2400);
+        for (let i = 0; i < count; i++) {
+          const depth = Math.random();
+          flakes.push({
+            x: Math.random() * (W + 160) - 40, y: Math.random() * H,
+            r: 0.5 + depth * 2.1,
+            vy: 1.0 + depth * 2.6,
+            vx: -(0.5 + depth * 1.8),
+            streak: Math.random() < 0.38,
+            a: 0.22 + depth * 0.62
+          });
+        }
+      }
+      function frame(now) {
+        const time = (now - t0) / 1000;
+        const dt = Math.min(2.5, (now - (frame.last || now)) / 16.67);
+        frame.last = now;
+        const gust = 0.75 + 0.45 * Math.sin(time * 0.65) + 0.25 * Math.sin(time * 1.9);
+        ctx.clearRect(0, 0, W, H);
+        ctx.lineCap = "round";
+        for (const f of flakes) {
+          const vx = f.vx * gust;
+          f.x += vx * dt;
+          f.y += f.vy * dt;
+          if (f.y > H + 8) { f.y = -8; f.x = Math.random() * (W + 160) - 40; }
+          if (f.x < -30) { f.x = W + 30; f.y = Math.random() * H; }
+          if (f.streak) {
+            ctx.strokeStyle = "rgba(232,244,255," + (f.a * 0.72).toFixed(3) + ")";
+            ctx.lineWidth = Math.max(0.5, f.r * 0.65);
+            ctx.beginPath(); ctx.moveTo(f.x, f.y);
+            ctx.lineTo(f.x - vx * 3.2, f.y - f.vy * 3.2); ctx.stroke();
+          } else {
+            ctx.fillStyle = "rgba(240,248,255," + f.a.toFixed(3) + ")";
+            ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.283); ctx.fill();
+          }
+        }
+        raf = requestAnimationFrame(frame);
+      }
+      window.addEventListener("resize", function () {
+        cancelAnimationFrame(raf);
+        resize();
+        raf = requestAnimationFrame(frame);
+      });
+      resize();
+      raf = requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>
