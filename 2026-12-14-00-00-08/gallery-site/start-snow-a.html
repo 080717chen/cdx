@@ -94,10 +94,21 @@
       function enter() {
         if (entered) return;
         entered = true;
-        // 标记音乐已在用户交互中启动，画廊页直接续播不中断
-        try { sessionStorage.setItem("gallery-bgm-continue", "1"); } catch (e) {}
-        playBgm();
-        location.replace("gallery.html");
+        // 在用户点击手势中启动音乐，等音频真正起播再跳转并带上进度
+        const go = function () {
+          try {
+            sessionStorage.setItem("gallery-bgm-continue", "1");
+            sessionStorage.setItem("gallery-bgm-time", String(bgm.currentTime || 0));
+          } catch (e) {}
+          location.replace("gallery.html");
+        };
+        const p = bgm.play();
+        if (p && typeof p.then === "function") {
+          let done = false;
+          const finish = function () { if (!done) { done = true; go(); } };
+          p.then(finish, finish);
+          setTimeout(finish, 1200);
+        } else { go(); }
       }
       document.addEventListener("pointerdown", enter);
       document.addEventListener("keydown", function (e) {
