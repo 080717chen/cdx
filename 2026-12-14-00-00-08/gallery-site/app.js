@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const SEED_DATA = {"title":"点击领取探花交流群美图","categories":[{"id":"story","name":"高级","sub":""},{"id":"daily","name":"朽叶千咲牛逼","sub":""},{"id":"song","name":"鸣潮牛逼","sub":""}],"cards":[{"id":"s01","category":"story","title":"天皇","image":"images/card-mxq24vrv.jpg","tag":"","highlight":false},{"id":"s02","category":"story","title":"天皇","image":"images/card-mxq25ei2.jpg","tag":"","highlight":false},{"id":"s03","category":"story","title":"鸡哥","image":"images/card-mxq2khne.jpg","tag":"","highlight":false},{"id":"s04","category":"story","title":"复仇者联盟吗","image":"images/card-mxq2m1iw.jpg","tag":"","highlight":false},{"id":"s05","category":"story","title":"猫","image":"images/card-mxq2mp1w.jpg","tag":"","highlight":false},{"id":"s06","category":"story","title":"狗","image":"images/card-mxq2mxts.jpg","tag":"","highlight":false},{"id":"s07","category":"story","title":"肉猪","image":"images/card-mxq2n6da.jpg","tag":"","highlight":false},{"id":"s08","category":"story","title":"崩铁玩家","image":"images/card-mxq2np7h.jpg","tag":"","highlight":true},{"id":"s09","category":"story","title":"鸣潮玩家代表","image":"images/card-mxq2oc62.jpg","tag":"","highlight":false},{"id":"s10","category":"story","title":"众生相","image":"images/card-mxq2opez.jpg","tag":"","highlight":false},{"id":"s11","category":"story","title":"依旧众生相","image":"images/card-mxq2p7kz.jpg","tag":"","highlight":false},{"id":"s12","category":"story","title":"又是众生相","image":"images/card-mxq2pylu.jpg","tag":"","highlight":false},{"id":"d01","category":"daily","title":"1111","image":"images/card-mxq2vu39.jpg","tag":"","highlight":false},{"id":"d02","category":"daily","title":"111111","image":"images/card-mxq2w2fc.jpg","tag":"","highlight":false},{"id":"m01","category":"song","title":"galgame","image":"images/card-mxq2xcjs.jpg","tag":"","highlight":false},{"id":"m02","category":"song","title":"好大","image":"images/card-mxq2z5wd.jpg","tag":"","highlight":false},{"id":"cmxq2pzr5","category":"story","title":"还是众生相","image":"images/card-mxq2qdvl.jpg","tag":"","highlight":false},{"id":"cmxq2qgg1","category":"story","title":"众生相pro","image":"images/card-mxq2r1wr.jpg","tag":"","highlight":false},{"id":"cmxq2r3e1","category":"story","title":"众生相promax","image":"images/card-mxq2rgqp.jpg","tag":"","highlight":false},{"id":"cmxq2z709","category":"song","title":"卡提希娅线","image":"images/card-mxq307h0.jpg","tag":"","highlight":false},{"id":"cmxq309bs","category":"song","title":"御姐牛逼","image":"images/card-mxq31jgv.jpg","tag":"","highlight":false},{"id":"cmxq31ko8","category":"song","title":"百合牛逼","image":"images/card-mxq323a8.jpg","tag":"","highlight":false}]};
+  const SEED_DATA = {"title":"Christmas","categories":[{"id":"story","name":"高级","sub":""},{"id":"daily","name":"朽叶千咲牛逼","sub":""},{"id":"song","name":"鸣潮牛逼","sub":""}],"cards":[{"id":"s01","category":"story","title":"天皇","image":"images/card-mxq24vrv.jpg","tag":"","highlight":false},{"id":"s02","category":"story","title":"天皇","image":"images/card-mxq25ei2.jpg","tag":"","highlight":false},{"id":"s03","category":"story","title":"鸡哥","image":"images/card-mxq2khne.jpg","tag":"","highlight":false},{"id":"s04","category":"story","title":"复仇者联盟吗","image":"images/card-mxq2m1iw.jpg","tag":"","highlight":false},{"id":"s05","category":"story","title":"猫","image":"images/card-mxq2mp1w.jpg","tag":"","highlight":false},{"id":"s06","category":"story","title":"狗","image":"images/card-mxq2mxts.jpg","tag":"","highlight":false},{"id":"s07","category":"story","title":"肉猪","image":"images/card-mxq2n6da.jpg","tag":"","highlight":false},{"id":"s08","category":"story","title":"崩铁玩家","image":"images/card-mxq2np7h.jpg","tag":"","highlight":true},{"id":"s09","category":"story","title":"鸣潮玩家代表","image":"images/card-mxq2oc62.jpg","tag":"","highlight":false},{"id":"s10","category":"story","title":"众生相","image":"images/card-mxq2opez.jpg","tag":"","highlight":false},{"id":"s11","category":"story","title":"依旧众生相","image":"images/card-mxq2p7kz.jpg","tag":"","highlight":false},{"id":"s12","category":"story","title":"又是众生相","image":"images/card-mxq2pylu.jpg","tag":"","highlight":false},{"id":"d01","category":"daily","title":"1111","image":"images/card-mxq2vu39.jpg","tag":"","highlight":false},{"id":"d02","category":"daily","title":"111111","image":"images/card-mxq2w2fc.jpg","tag":"","highlight":false},{"id":"m01","category":"song","title":"galgame","image":"images/card-mxq2xcjs.jpg","tag":"","highlight":false},{"id":"m02","category":"song","title":"好大","image":"images/card-mxq2z5wd.jpg","tag":"","highlight":false},{"id":"cmxq2pzr5","category":"story","title":"还是众生相","image":"images/card-mxq2qdvl.jpg","tag":"","highlight":false},{"id":"cmxq2qgg1","category":"story","title":"众生相pro","image":"images/card-mxq2r1wr.jpg","tag":"","highlight":false},{"id":"cmxq2r3e1","category":"story","title":"众生相promax","image":"images/card-mxq2rgqp.jpg","tag":"","highlight":false},{"id":"cmxq2z709","category":"song","title":"卡提希娅线","image":"images/card-mxq307h0.jpg","tag":"","highlight":false},{"id":"cmxq309bs","category":"song","title":"御姐牛逼","image":"images/card-mxq31jgv.jpg","tag":"","highlight":false},{"id":"cmxq31ko8","category":"song","title":"百合牛逼","image":"images/card-mxq323a8.jpg","tag":"","highlight":false}]};
   const DEFAULT_DATA = {
     categories: [
       { id: "story", name: "故事结局", sub: "ENDING ARCHIVE" },
@@ -78,10 +78,6 @@
       // 必须有真实卡片才作为首屏数据；空缓存(0张)不作为首屏，避免误显示空白
       if (cached && Array.isArray(cached.cards) && cached.cards.length > 0 &&
           Array.isArray(cached.categories) && cached.categories.length > 0) {
-        // 老缓存里可能残留旧默认站点名，避免首屏闪出旧网页名
-        if (cached.title === "Christmas" || cached.title === "学院画廊") {
-          cached.title = "点击领取探花交流群美图";
-        }
         return cached;
       }
     } catch (e) {}
@@ -126,7 +122,7 @@
   }
 
   function renderTitle() {
-    el("site-title").textContent = data.title || "点击领取探花交流群美图";
+    el("site-title").textContent = data.title || "学院画廊";
     el("btn-edit-title").hidden = !editing;
   }
 
@@ -437,8 +433,6 @@
     el("counter").textContent = data.cards.length + "/" + data.cards.length;
   }
 
-  document.title = "点击领取探花交流群美图";
-
   function render() {
     renderTitle();
     renderSidebar();
@@ -742,7 +736,7 @@
     });
 
     el("btn-edit-title").addEventListener("click", function () {
-      el("site-title-input").value = data.title || "点击领取探花交流群美图";
+      el("site-title-input").value = data.title || "学院画廊";
       el("title-modal").hidden = false;
     });
     el("btn-title-cancel").addEventListener("click", function () { el("title-modal").hidden = true; });
